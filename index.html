@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 
-<body class="bg-gray-200 landing-mode">
+<body class="landing-mode">
 
     <main id="landing-page" class="landing" aria-labelledby="landing-title">
         <header class="landing-header">
@@ -71,7 +71,7 @@
                 </li>
                 <li>
                     <img src="assets/art/plate.webp" alt="" width="55" height="55">
-                    <div><h3>Serve your neighbors</h3><p>Tap a guest to serve. The rush starts after five arrivals.</p></div>
+                    <div><h3>Serve your neighbors</h3><p>Guests ask for dishes on the daily menu. Tap a guest to serve theirs.</p></div>
                 </li>
             </ol>
         </section>
@@ -97,34 +97,38 @@
                     The day is just beginning...</p>
                 <div id="event-effects" class="flex justify-center gap-2 mt-1"></div>
             </div>
-            <div class="flex items-center justify-center lg:justify-end flex-wrap gap-x-2 gap-y-2 w-full lg:w-auto">
-                <div class="text-center">
-                    <span class="text-xs md:text-sm" style="color: var(--text-light);">Coins</span>
-                    <p id="coins-display" class="text-lg md:text-2xl font-semibold" style="color: var(--accent);">0</p>
+            <div class="hud">
+                <div class="hud-stat hud-day">
+                    <span>Day</span>
+                    <p><span id="day">1</span><small> of 7</small></p>
                 </div>
-                <div class="text-center">
-                    <span class="text-xs md:text-sm" style="color: var(--text-light);">High Score</span>
-                    <p id="high-score-display" class="text-lg md:text-2xl font-semibold" style="color: var(--accent);">0
-                    </p>
+                <div class="hud-stat hud-guests">
+                    <span>Guests<span class="hud-long"> to go</span></span>
+                    <p id="guests-left">0</p>
                 </div>
-                <div class="text-center">
-                    <span class="text-xs md:text-sm" style="color: var(--text-light);">Score</span>
-                    <p id="score" class="text-lg md:text-2xl font-semibold" style="color: var(--primary);">0</p>
+                <div class="hud-stat hud-score">
+                    <span>Score</span>
+                    <p><span id="score">0</span> <small id="combo" role="status"></small></p>
                 </div>
-                <div class="text-center">
-                    <span class="text-xs md:text-sm" style="color: var(--text-light);">Day</span>
-                    <p id="day" class="text-lg md:text-2xl font-semibold" style="color: var(--text-main);">1</p>
+                <div class="hud-stat hud-high">
+                    <span>High Score</span>
+                    <p id="high-score-display">0</p>
                 </div>
-                <div class="w-20 md:w-48 text-center">
-                    <span class="text-xs md:text-sm" style="color: var(--text-light);">Overwhelm</span>
-                    <div class="progress-bar h-3 md:h-4 mt-1">
-                        <div id="overwhelm-bar" class="progress-bar-fill bg-red-500" style="width: 0%;"></div>
+                <div class="hud-stat hud-coins">
+                    <span>Coins</span>
+                    <p id="coins-display">0</p>
+                </div>
+                <div class="hud-stat hud-angry">
+                    <span>Angry<span class="hud-long"> Guests</span></span>
+                    <p id="angry-guests-display">0 / 5</p>
+                </div>
+                <div class="hud-stat hud-overwhelm">
+                    <span>Overwhelm</span>
+                    <div class="progress-bar">
+                        <div id="overwhelm-bar" class="progress-bar-fill bg-green-500" style="width: 0%;"></div>
                     </div>
                 </div>
-                <div class="text-center">
-                    <span class="text-xs md:text-sm" style="color: var(--text-light);">Angry Guests</span>
-                    <p id="angry-guests-display" class="text-lg md:text-2xl font-semibold text-red-600">0 / 5</p>
-                </div>
+                <button id="pause-btn" class="hud-pause" type="button" aria-label="Pause"><span aria-hidden="true"></span></button>
             </div>
         </header>
 
@@ -153,11 +157,12 @@
                         <button id="accept-donation-btn"
                             class="text-white font-bold py-3 px-5 rounded-lg transition duration-300 btn-primary"
                             disabled><img class="game-icon" src="assets/art/crate.webp" alt="" draggable="false"> Accept Donation</button>
+                        <button id="auto-sort-toggle" class="btn-secondary auto-sort-toggle hidden" type="button" aria-label="Auto-Sort" aria-pressed="true"></button>
                     </div>
                     <div class="sort-help p-2 bg-indigo-100 border border-indigo-200 rounded-md mb-2"
                         style="background-color: rgba(132, 204, 22, 0.1); border-color: rgba(132, 204, 22, 0.3);">
                         <h3 class="font-semibold text-center" style="color: var(--primary-dark);">Match each item to its bin</h3>
-                        <p id="sort-instruction-text" class="text-center" style="color: var(--text-main);" aria-live="polite">Pick an ingredient, then choose the highlighted bin.</p>
+                        <p id="sort-instruction-text" class="text-center" style="color: var(--text-main);" aria-live="polite">Tap an item, then its bin. Or drag it there.</p>
                     </div>
                     <div id="sorting-area" class="rounded-md"
                         style="background-color: rgba(0, 0, 0, 0.03);"></div>
@@ -186,17 +191,6 @@
                 </div>
             </div>
 
-            <div id="sorting-upgrade-area" class="mt-4 p-3 border-t-2 border-gray-200">
-                <h3 class="font-semibold mb-2" style="color: var(--text-main);">Sorting Upgrades</h3>
-                <div class="power-up" id="auto-sort-upgrade">
-                    <div class="power-up-icon"><img class="game-icon" src="assets/art/robot.webp" alt="" draggable="false"></div>
-                    <div class="power-up-info">
-                        <div class="power-up-name">Auto-Sort Assistant</div>
-                        <div class="power-up-desc">Automatically sorts 1 item every 10 seconds</div>
-                    </div>
-                    <button class="power-up-cost">100 <img class="game-icon" src="assets/art/coin.webp" alt="" draggable="false"></button>
-                </div>
-            </div>
         </div>
 
         <div id="kitchen-station" class="station lg:col-span-1">
@@ -209,35 +203,15 @@
             <div id="cooking-panel" class="mb-4 border-t-2 pt-4">
                 <div class="flex justify-between items-center mb-2">
                     <h3 class="font-medium">Currently Cooking</h3>
-                    <span id="cooking-slots-display" class="text-sm font-medium" style="color: var(--text-light);">0/3
-                        Slots</span>
+                    <span id="cooking-slots-display" class="text-sm font-medium" style="color: var(--text-light);">0/2 Slots</span>
                 </div>
-                <div id="cooking-slots" class="mt-2 space-y-2 min-h-[100px]"></div>
+                <div id="cooking-slots"></div>
             </div>
             <div id="recipe-area" class="flex-grow space-y-4 border-t-2 pt-4">
                 <h3 class="font-medium text-center mb-2">Available Recipes</h3>
-                <div id="recipe-list" class="space-y-2"></div>
+                <div id="recipe-list"></div>
             </div>
 
-            <div id="kitchen-upgrade-area" class="mt-4 p-3 border-t-2 border-gray-200">
-                <h3 class="font-semibold mb-2" style="color: var(--text-main);">Kitchen Upgrades</h3>
-                <div class="power-up" id="faster-cooking-upgrade">
-                    <div class="power-up-icon"><img class="game-icon" src="assets/art/bolt.webp" alt="" draggable="false"></div>
-                    <div class="power-up-info">
-                        <div class="power-up-name">Faster Cooking</div>
-                        <div class="power-up-desc">Reduces cooking time by 10%</div>
-                    </div>
-                    <button class="power-up-cost">150 <img class="game-icon" src="assets/art/coin.webp" alt="" draggable="false"></button>
-                </div>
-                <div class="power-up" id="extra-slot-upgrade">
-                    <div class="power-up-icon"><img class="game-icon" src="assets/art/plus.webp" alt="" draggable="false"></div>
-                    <div class="power-up-info">
-                        <div class="power-up-name">Extra Cooking Slot</div>
-                        <div class="power-up-desc">Add one more cooking slot (up to two upgrades)</div>
-                    </div>
-                    <button class="power-up-cost">300 <img class="game-icon" src="assets/art/coin.webp" alt="" draggable="false"></button>
-                </div>
-            </div>
         </div>
 
         <div id="serving-station" class="station">
@@ -250,10 +224,10 @@
                     <span id="serving-level" class="badge badge-primary">Level 1</span>
                 </div>
             </div>
-            <div class="p-2 rounded-md mb-4"
+            <div class="serve-help p-2 rounded-md mb-4"
                 style="background-color: rgba(132, 204, 22, 0.1); border: 1px solid rgba(132, 204, 22, 0.3);">
                 <h3 class="font-semibold text-center" style="color: var(--primary-dark);">How to Serve:</h3>
-                <p id="instruction-text" class="text-center" style="color: var(--text-main);" aria-live="polite">Tap a guest to serve the first ready meal. Pick a dish to serve it instead.</p>
+                <p id="instruction-text" class="text-center" style="color: var(--text-main);" aria-live="polite">Tap a guest to serve the dish they asked for.</p>
             </div>
 
             <div class="serving-workspace">
@@ -267,7 +241,7 @@
                 </section>
             </div>
 
-            <div class="mb-2">
+            <div class="serving-stats mb-2">
                 <div class="stats-panel">
                     <div class="stat-row">
                         <span class="stat-label">Guests Served Today</span>
@@ -283,27 +257,8 @@
                     </div>
                     <div class="stat-row">
                         <span class="stat-label">Happy Streak</span>
-                        <span id="happy-streak" class="stat-value">0 / 3</span>
+                        <span id="happy-streak" class="stat-value">0</span>
                     </div>
-                </div>
-            </div>
-            <div id="serving-upgrade-area" class="mt-4 p-3 border-t-2 border-gray-200">
-                <h3 class="font-semibold mb-2" style="color: var(--text-main);">Serving Upgrades</h3>
-                <div class="power-up" id="guest-patience-upgrade">
-                    <div class="power-up-icon"><img class="game-icon" src="assets/art/stopwatch.webp" alt="" draggable="false"></div>
-                    <div class="power-up-info">
-                        <div class="power-up-name">Guest Patience</div>
-                        <div class="power-up-desc">Guests wait 15% longer before getting angry</div>
-                    </div>
-                    <button class="power-up-cost">200 <img class="game-icon" src="assets/art/coin.webp" alt="" draggable="false"></button>
-                </div>
-                <div class="power-up" id="bonus-points-upgrade">
-                    <div class="power-up-icon"><img class="game-icon" src="assets/art/award.webp" alt="" draggable="false"></div>
-                    <div class="power-up-info">
-                        <div class="power-up-name">Bonus Points</div>
-                        <div class="power-up-desc">Earn +2 points per satisfied guest</div>
-                    </div>
-                    <button class="power-up-cost">250 <img class="game-icon" src="assets/art/coin.webp" alt="" draggable="false"></button>
                 </div>
             </div>
         </div>
@@ -313,14 +268,17 @@
             <button class="mobile-nav-btn active" data-station="donations-station">
                 <span class="icon"><img class="game-icon" src="assets/art/crate.webp" alt="" draggable="false"></span>
                 <span>Sort</span>
+                <span class="nav-badge" aria-hidden="true"></span>
             </button>
             <button class="mobile-nav-btn" data-station="kitchen-station">
                 <span class="icon"><img class="game-icon" src="assets/art/pot.webp" alt="" draggable="false"></span>
                 <span>Cook</span>
+                <span class="nav-badge" aria-hidden="true"></span>
             </button>
             <button class="mobile-nav-btn" data-station="serving-station">
                 <span class="icon"><img class="game-icon" src="assets/art/plate.webp" alt="" draggable="false"></span>
                 <span>Serve</span>
+                <span class="nav-badge" aria-hidden="true"></span>
             </button>
         </nav>
     </div>
@@ -415,60 +373,74 @@
             </div>
         </div>
 
-        <div id="achievement-modal" class="modal hidden">
-            <div id="achievement-modal-art" class="achievement-icon text-5xl mb-2"><img class="game-icon" src="assets/art/trophy.webp" alt="" draggable="false"></div>
-            <h2 class="text-2xl font-bold mb-2" style="color: var(--primary);">Achievement Unlocked!</h2>
-            <h3 id="achievement-modal-title" class="text-xl font-semibold mb-4" style="color: var(--text-main);"></h3>
-            <p id="achievement-modal-desc" class="mb-6" style="color: var(--text-light);"></p>
-            <p class="mb-4"><span id="achievement-modal-bonus" class="font-bold" style="color: var(--accent);">+50
-                    points!</span></p>
-            <button id="close-achievement-btn" class="btn-primary">Awesome!</button>
-        </div>
-
-        <div id="level-up-modal" class="modal hidden">
-            <div class="text-5xl mb-2"><img class="game-icon" src="assets/art/party.webp" alt="" draggable="false"></div>
-            <h2 class="text-2xl font-bold mb-2" style="color: var(--primary);">Level Up!</h2>
-            <h3 id="level-up-title" class="text-xl font-semibold mb-4" style="color: var(--text-main);">Your kitchen is
-                now level 2!</h3>
-            <p id="level-up-desc" class="mb-6" style="color: var(--text-light);">You can now cook meals faster and have
-                a larger inventory capacity.</p>
-            <button id="close-level-up-btn" class="btn-primary">Great!</button>
-        </div>
-
-        <div id="recipe-unlock-modal" class="modal hidden">
-            <div class="text-5xl mb-2"><img class="game-icon" src="assets/art/pot.webp" alt="" draggable="false"></div>
-            <h2 class="text-2xl font-bold mb-2" style="color: var(--primary);">New Recipe Unlocked!</h2>
-            <div id="new-recipe-display" class="recipe-card-new mb-6">
-                <div class="recipe-banner"></div>
-                <div class="recipe-icon" id="recipe-unlock-art"></div>
-                <div class="recipe-body">
-                    <div class="recipe-heading">
-                        <h3 id="recipe-unlock-name" class="recipe-name">Chicken Noodle Soup</h3>
-                        <span id="recipe-unlock-servings" class="recipe-servings">4 servings</span>
+        <div id="day-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="day-modal-title">
+            <h2 id="day-modal-title" class="text-2xl font-bold" style="color: var(--primary);"></h2>
+            <p id="day-modal-summary"></p>
+            <ul id="day-modal-news"></ul>
+            <h3 class="font-bold">Spend your coins <span class="day-coins"><img class="game-icon" src="assets/art/coin.webp" alt=""> <span id="day-modal-coins">0</span></span></h3>
+            <div class="upgrade-list">
+                <div class="power-up" data-upgrade="autoSort" id="auto-sort-upgrade">
+                    <img class="game-icon" src="assets/art/robot.webp" alt="">
+                    <div class="power-up-info">
+                        <div class="power-up-name">Auto-Sort Assistant</div>
+                        <div class="power-up-desc">Sorts an item now and then. Switch it off any time.</div>
                     </div>
-                    <div class="recipe-ingredients" id="recipe-unlock-ingredients">
-                        <span class="recipe-ingredient"><img class="game-icon" src="assets/art/protein-bin.webp" alt="" draggable="false"> x1</span>
-                        <span class="recipe-ingredient"><img class="game-icon" src="assets/art/veg-bin.webp" alt="" draggable="false"> x1</span>
-                        <span class="recipe-ingredient"><img class="game-icon" src="assets/art/carbs-bin.webp" alt="" draggable="false"> x2</span>
+                    <button class="power-up-cost" type="button"></button>
+                </div>
+                <div class="power-up" data-upgrade="fasterCooking">
+                    <img class="game-icon" src="assets/art/bolt.webp" alt="">
+                    <div class="power-up-info">
+                        <div class="power-up-name">Faster Cooking</div>
+                        <div class="power-up-desc">Cuts cooking time by 15%</div>
                     </div>
-                    <div class="recipe-stats">
-                        <span>Cook time: <span id="recipe-unlock-time">10s</span></span>
-                        <span id="recipe-unlock-bonus">+3 points per serving</span>
+                    <button class="power-up-cost" type="button"></button>
+                </div>
+                <div class="power-up" data-upgrade="extraSlot">
+                    <img class="game-icon" src="assets/art/plus.webp" alt="">
+                    <div class="power-up-info">
+                        <div class="power-up-name">Extra Cooking Slot</div>
+                        <div class="power-up-desc">Cook one more dish at a time</div>
                     </div>
+                    <button class="power-up-cost" type="button"></button>
+                </div>
+                <div class="power-up" data-upgrade="guestPatience">
+                    <img class="game-icon" src="assets/art/stopwatch.webp" alt="">
+                    <div class="power-up-info">
+                        <div class="power-up-name">Guest Patience</div>
+                        <div class="power-up-desc">Guests wait 15% longer</div>
+                    </div>
+                    <button class="power-up-cost" type="button"></button>
+                </div>
+                <div class="power-up" data-upgrade="bonusPoints">
+                    <img class="game-icon" src="assets/art/award.webp" alt="">
+                    <div class="power-up-info">
+                        <div class="power-up-name">Bonus Points</div>
+                        <div class="power-up-desc">+2 points per guest, before your combo</div>
+                    </div>
+                    <button class="power-up-cost" type="button"></button>
                 </div>
             </div>
-            <button id="close-recipe-btn" class="btn-primary">Let's Cook!</button>
+            <div class="day-modal-next">
+                <p id="day-modal-next"></p>
+                <button id="next-day-btn" class="btn-primary" type="button"></button>
+            </div>
         </div>
-        
+
+        <div id="pause-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <h2 id="pause-title" class="text-2xl font-bold mb-2" style="color: var(--primary);">Paused</h2>
+            <p class="mb-4">Your guests will wait. Nothing moves until you resume.</p>
+            <button id="resume-btn" class="btn-primary" type="button">Resume</button>
+        </div>
+
         <div id="quick-tour-modal" class="modal hidden">
             <div class="text-center p-4 md:p-6">
                 <div id="tour-art" class="text-5xl md:text-6xl mb-3"><img class="game-icon" src="assets/art/crate.webp" alt="" draggable="false"></div>
                 <h2 id="tour-title" class="text-xl md:text-2xl font-bold mb-2" style="color: var(--primary);">Quick Tour</h2>
                 <p id="tour-desc" class="text-sm md:text-base mb-4" style="color: var(--text-main);">This quick tour will highlight the main gameplay areas: Sort, Cook, Serve, and Upgrades.</p>
-                <div class="flex gap-2 items-center justify-center flex-col md:flex-row">
-                    <button id="tour-prev" class="btn-secondary px-4 py-3 w-full md:w-auto"><span aria-hidden="true">‹</span> Prev</button>
-                    <button id="tour-next" class="btn-primary px-4 py-3 w-full md:w-auto">Next <span aria-hidden="true">›</span></button>
-                    <button id="tour-skip" class="btn-secondary px-4 py-3 w-full md:w-auto">Skip</button>
+                <div class="tour-buttons">
+                    <button id="tour-prev" class="btn-secondary"><span aria-hidden="true">‹</span> Prev</button>
+                    <button id="tour-next" class="btn-primary">Next <span aria-hidden="true">›</span></button>
+                    <button id="tour-skip" class="btn-secondary">Skip</button>
                 </div>
                 <div class="mt-3 text-sm text-center">
                     <label class="inline-flex items-center gap-2" style="color: var(--text-main);">
@@ -524,37 +496,20 @@
             const highScoreModalDisplay = document.getElementById('high-score-modal');
             const dailyEventTextEl = document.getElementById('daily-event-text');
             const eventEffectsEl = document.getElementById('event-effects');
-            const achievementTitle = document.getElementById('achievement-title');
-            const achievementDesc = document.getElementById('achievement-desc');
             const shareScoreBtn = document.getElementById('share-score-btn');
-            const achievementModal = document.getElementById('achievement-modal');
-            const achievementModalTitle = document.getElementById('achievement-modal-title');
-            const achievementModalDesc = document.getElementById('achievement-modal-desc');
-            const achievementModalBonus = document.getElementById('achievement-modal-bonus');
-            const closeAchievementBtn = document.getElementById('close-achievement-btn');
-            const levelUpModal = document.getElementById('level-up-modal');
-            const levelUpTitle = document.getElementById('level-up-title');
-            const levelUpDesc = document.getElementById('level-up-desc');
-            const closeLevelUpBtn = document.getElementById('close-level-up-btn');
-            const recipeUnlockModal = document.getElementById('recipe-unlock-modal');
-            const recipeUnlockArt = document.getElementById('recipe-unlock-art');
-            const recipeUnlockName = document.getElementById('recipe-unlock-name');
-            const recipeUnlockServings = document.getElementById('recipe-unlock-servings');
-            const recipeUnlockIngredients = document.getElementById('recipe-unlock-ingredients');
-            const recipeUnlockTime = document.getElementById('recipe-unlock-time');
-            const recipeUnlockBonus = document.getElementById('recipe-unlock-bonus');
-            const closeRecipeBtn = document.getElementById('close-recipe-btn');
+            const dayModal = document.getElementById('day-modal');
+            const pauseModal = document.getElementById('pause-modal');
+            const pauseBtn = document.getElementById('pause-btn');
+            const nextDayBtn = document.getElementById('next-day-btn');
+            const autoSortToggle = document.getElementById('auto-sort-toggle');
+            const comboEl = document.getElementById('combo');
+            const guestsLeftEl = document.getElementById('guests-left');
             const guestsServedToday = document.getElementById('guests-served-today');
             const mealsPrepared = document.getElementById('meals-prepared');
             const avgSatisfaction = document.getElementById('avg-satisfaction');
             const sortingLevelEl = document.getElementById('sorting-level');
             const kitchenLevelEl = document.getElementById('kitchen-level');
             const servingLevelEl = document.getElementById('serving-level');
-            const autoSortUpgrade = document.getElementById('auto-sort-upgrade');
-            const fasterCookingUpgrade = document.getElementById('faster-cooking-upgrade');
-            const extraSlotUpgrade = document.getElementById('extra-slot-upgrade');
-            const guestPatienceUpgrade = document.getElementById('guest-patience-upgrade');
-            const bonusPointsUpgrade = document.getElementById('bonus-points-upgrade');
             const submitScoreBtn = document.getElementById('submit-score-btn');
             const playerNameInput = document.getElementById('player-name-input');
             const leaderboardForm = document.getElementById('leaderboard-form');
@@ -571,7 +526,6 @@
             let highScore = 0;
             let soundsLoaded = false;
             let sounds = {};
-            let draggedItem = null;
             let selectedDonationForSort = null;
 
             const MASTER_RECIPE_LIST = [
@@ -583,7 +537,7 @@
                 { id: 'recipe-5', name: 'Mac & Cheese', art: 'mac-and-cheese', ingredients: { protein: 0, veg: 0, carbs: 3 }, cookTime: 7000, servings: 4, pointsPerServing: 2 },
                 { id: 'recipe-6', name: 'Veggie Burritos', art: 'veggie-burritos', ingredients: { protein: 0, veg: 2, carbs: 2 }, cookTime: 9000, servings: 3, pointsPerServing: 3 },
                 { id: 'recipe-7', name: 'Italian Meatloaf', art: 'italian-meatloaf', ingredients: { protein: 3, veg: 1, carbs: 1 }, cookTime: 14000, servings: 6, pointsPerServing: 4 },
-                { id: 'recipe-8', name: 'Cheese Quesadillas', art: 'cheese-quesadillas', ingredients: { protein: 0, carbs: 2 }, cookTime: 6000, servings: 2, pointsPerServing: 2 },
+                { id: 'recipe-8', name: 'Cheese Quesadillas', art: 'cheese-quesadillas', ingredients: { protein: 0, carbs: 2 }, cookTime: 6000, servings: 3, pointsPerServing: 2 },
                 { id: 'recipe-9', name: 'Seafood Gumbo', art: 'seafood-gumbo', ingredients: { protein: 2, veg: 2, carbs: 1 }, cookTime: 16000, servings: 5, pointsPerServing: 5 },
                 { id: 'recipe-10', name: 'BBQ Pulled Pork', art: 'pulled-pork', ingredients: { protein: 3, carbs: 1 }, cookTime: 15000, servings: 5, pointsPerServing: 4 },
                 { id: 'recipe-11', name: 'Cornbread', art: 'cornbread', ingredients: { carbs: 2 }, cookTime: 5000, servings: 4, pointsPerServing: 2 },
@@ -603,15 +557,15 @@
                 { description: "Manresa bread donated fresh baked goods! Extra carbs today.", effect: { type: 'donation_multiplier', item: 'carbs', modifier: 2 }, icon: 'bread' },
                 { description: "A local donor sent extra protein for every crate.", effect: { type: 'donation_multiplier', item: 'protein', modifier: 2 }, icon: 'beans' },
                 { description: "Community support day! All meals give +3 bonus points.", effect: { type: 'score_bonus', item: 'all', modifier: 3 }, icon: 'heart' },
-                { description: "Rainy day rush! Guests arrive faster.", effect: { type: 'guest_arrival_speed', modifier: 1.5 }, icon: 'rain' },
+                { description: "Rainy day rush! Guests arrive faster.", effect: { type: 'guest_arrival_speed', modifier: 1.2 }, icon: 'rain' },
                 { description: "Volunteer shortage: Cooking is slower today.", effect: { type: 'cooking_speed', modifier: 1.3 }, icon: 'stopwatch' },
                 { description: "4th of July holiday! Guests are extra patient.", effect: { type: 'guest_patience', modifier: 1.5 }, icon: 'fireworks' },
-                { description: "Brief power outage! No new meals can be cooked for a short time.", effect: { type: 'no_cooking', duration: 10000 }, icon: 'bolt' },
-                { description: "Thanksgiving season! Guests are extra grateful.", effect: { type: 'guest_satisfaction', modifier: 1.2 }, icon: 'heart' },
+                { description: "Brief power outage! You can start cooking after 8 seconds.", effect: { type: 'no_cooking', duration: 8000 }, icon: 'bolt' },
+                { description: "Thanksgiving season! Quick service earns double satisfaction points.", effect: { type: 'guest_satisfaction', modifier: 2 }, icon: 'heart' },
                 { description: "Local restaurant partnering today! Cooking quality improved.", effect: { type: 'score_bonus', item: 'all', modifier: 2 }, icon: 'volunteer' },
                 { description: "Community drive! Bonus coins from each satisfied guest.", effect: { type: 'coin_bonus', modifier: 2 }, icon: 'coin' },
                 {
-                    description: "Corporate volunteers! Sorting is faster today.",
+                    description: "Corporate volunteers! Crates arrive faster today.",
                     effect: {
                         type: 'sorting_bonus',
                         modifier: 1.5
@@ -621,20 +575,20 @@
             ];
 
             const ACHIEVEMENTS = [
-                { id: 'first-day', title: 'First Day Complete', description: 'Survived your first day at Hope\'s Corner', reward: 50, icon: 'award', unlocked: false, condition: state => state.day >= 2 },
-                { id: 'master-chef', title: 'Master Chef', description: 'Cook 50 meals for the community', reward: 100, icon: 'volunteer', unlocked: false, condition: state => state.stats.mealsPrepared >= 50 },
-                { id: 'perfect-service', title: 'Perfect Service', description: 'Serve 10 guests with 100% satisfaction', reward: 75, icon: 'check', unlocked: false, condition: state => state.stats.perfectServings >= 10 },
-                { id: 'donation-king', title: 'Donation King', description: 'Sort 100 donated items correctly', reward: 75, icon: 'crate', unlocked: false, condition: state => state.stats.itemsSorted >= 100 },
-                { id: 'feeding-frenzy', title: 'Feeding Frenzy', description: 'Serve 25 guests in a single day', reward: 125, icon: 'plate', unlocked: false, condition: state => state.stats.guestsServedToday >= 25 },
-                { id: 'ingredient-master', title: 'Ingredient Master', description: 'Collect 50 of each ingredient type', reward: 100, icon: 'pot', unlocked: false, condition: state => (state.totalInventory.veg >= 50 && state.totalInventory.protein >= 50 && state.totalInventory.carbs >= 50) },
-                { id: 'recipe-collector', title: 'Recipe Collector', description: 'Unlock all available recipes', reward: 150, icon: 'cookbook', unlocked: false, condition: state => state.knownRecipes.length >= MASTER_RECIPE_LIST.length },
-                { id: 'overwhelmed', title: 'Crisis Manager', description: 'Recover from 90% overwhelm without game over', reward: 100, icon: 'warning', unlocked: false, condition: state => state.stats.recoveredFromHighOverwhelm },
-                { id: 'marathon', title: 'Marathon Server', description: 'Complete 10 days without a game over', reward: 200, icon: 'stopwatch', unlocked: false, condition: state => state.day >= 10 },
-                { id: 'tycoon', title: 'Donation Tycoon', description: 'Reach 500 coins', reward: 100, icon: 'coin', unlocked: false, condition: state => state.coins >= 500 }
+                { id: 'first-day', title: 'First Day Complete', description: 'Finish your first day', reward: 50, condition: state => state.daysCompleted >= 1 },
+                { id: 'master-chef', title: 'Master Chef', description: 'Cook 25 batches', reward: 100, condition: state => state.stats.mealsPrepared >= 25 },
+                { id: 'perfect-service', title: 'Perfect Service', description: 'Serve 10 guests almost as soon as they arrive', reward: 75, condition: state => state.stats.perfectServings >= 10 },
+                { id: 'donation-king', title: 'Donation King', description: 'Sort 100 donated items', reward: 75, condition: state => state.stats.itemsSorted >= 100 },
+                { id: 'feeding-frenzy', title: 'Feeding Frenzy', description: 'Serve 20 guests in a single day', reward: 125, condition: state => state.stats.guestsServedToday >= 20 },
+                { id: 'ingredient-master', title: 'Ingredient Master', description: 'Collect 30 of each ingredient type', reward: 100, condition: state => Object.values(state.totalInventory).every(total => total >= 30) },
+                { id: 'recipe-collector', title: 'Recipe Collector', description: 'Cook 6 different recipes', reward: 150, condition: state => state.stats.recipesCooked.size >= 6 },
+                { id: 'overwhelmed', title: 'Crisis Manager', description: 'Bring overwhelm from 80% back under 40%', reward: 100, condition: state => state.stats.recoveredFromHighOverwhelm },
+                { id: 'marathon', title: 'Full Week', description: 'Finish all seven days', reward: 200, condition: state => state.daysCompleted >= DAYS.length },
+                { id: 'tycoon', title: 'Donation Tycoon', description: 'Hold 150 coins', reward: 100, condition: state => state.coins >= 150 }
             ];
 
-            const SORT_PROMPT = 'Pick an ingredient, then choose the highlighted bin.';
-            const SERVE_PROMPT = 'Tap a guest to serve the first ready meal. Pick a dish to serve it instead.';
+            const SORT_PROMPT = 'Tap an item, then its bin. Or drag it there.';
+            const SERVE_PROMPT = 'Tap a guest to serve the dish they asked for.';
             const GUESTS = [
                 { name: 'Mei', portrait: 'mei' },
                 { name: 'Andre', portrait: 'andre' },
@@ -655,6 +609,16 @@
                 { name: 'Isaiah', portrait: 'isaiah' },
                 { name: 'Kenji', portrait: 'kenji' }
             ];
+            // One entry per day. gap: ms between arrivals. patience: ms before a guest leaves.
+            const DAYS = [
+                { guests: 5, gap: 7000, patience: 45000 },
+                { guests: 9, gap: 5200, patience: 38000 },
+                { guests: 13, gap: 4000, patience: 32000 },
+                { guests: 18, gap: 3100, patience: 27000 },
+                { guests: 24, gap: 2400, patience: 23000 },
+                { guests: 30, gap: 1900, patience: 20000 },
+                { guests: 36, gap: 1500, patience: 18000 }
+            ];
             const STARTER_CRATE = ['protein', 'veg', 'carbs', 'protein'];
 
             function art(name, className = '') {
@@ -663,17 +627,20 @@
 
             const TOUR_STEPS = [
                 { icon: 'crate', title: 'Accept & Sort Donations', desc: 'Open your first crate. Pick an ingredient and tap the highlighted bin.' },
-                { icon: 'pot', title: 'Cook Meals', desc: 'Use sorted ingredients to cook meals. Different recipes use different ingredients and take varied times.' },
-                { icon: 'plate', title: 'Serve Guests', desc: 'Tap a guest to serve a ready meal. Serve them quickly to earn more points.' },
-                { icon: 'gear', title: 'Buy Upgrades', desc: 'Spend coins to buy upgrades like faster cooking, extra slots, and auto-sort to scale up your operation.' }
+                { icon: 'pot', title: 'Cook Meals', desc: 'The menu changes every day. Cook the dishes on it, because those are the ones guests ask for.' },
+                { icon: 'plate', title: 'Serve Guests', desc: 'Tap a guest to serve the dish they asked for. A different dish earns half points and does not build your combo.' },
+                { icon: 'gear', title: 'Buy Upgrades', desc: 'Finish a day, then spend your coins on upgrades. The clock stops while you choose. Each day is busier than the last.' }
             ];
             const CONFIG = {
-                MAX_OVERWHELM: 100, MAX_ANGRY_GUESTS: 5, OVERWHELM_PER_GUEST_TICK: 0.1, SCORE_PER_GUEST: 10,
-                MAX_DONATION_ITEMS: 8, BASE_COOKING_SLOTS: 3, COIN_PER_GUEST: 5,
-                OPENING_GUESTS: 5, GUESTS_PER_RUSH_WAVE: 5,
-                HAPPY_PATIENCE: 0.7, LAST_CALL_PATIENCE: 0.15,
-                HAPPY_STREAK_SIZE: 3, HAPPY_STREAK_BONUS: 6, JUST_IN_TIME_BONUS: 5,
-                VOLUNTEER_DURATION: 20000, VOLUNTEER_SORT_INTERVAL: 2000,
+                MAX_OVERWHELM: 100, MAX_ANGRY_GUESTS: 5, SCORE_PER_GUEST: 10, SUBSTITUTE_COINS: 2,
+                OVERWHELM_PER_GUEST: 1, OVERWHELM_RECOVERY: 0.5,
+                MAX_DONATION_ITEMS: 8, BASE_COOKING_SLOTS: 2, COIN_PER_GUEST: 5, CRATE_WAIT: 2800,
+                HAPPY_PATIENCE: 0.7, WORRIED_PATIENCE: 0.3, LAST_CALL_PATIENCE: 0.15,
+                COMBO_STEP: 3, MAX_COMBO: 4, JUST_IN_TIME_BONUS: 5,
+                PERFECT_DAY_BONUS: 25, SPARE_STRIKE_BONUS: 100,
+                RUSH_GAP: 0.6, QUIET_WAIT: 1500, DAY_END_PAUSE: 900,
+                EXTRA_HANDS_DURATION: 20000,
+                AUTO_SORT_INTERVAL: 10000, AUTO_SORT_GRACE: 3000, AUTO_SORT_WARNING: 800,
                 ITEM_TYPES: {
                     veg: { label: 'Produce', icon: 'veg-bin', foods: ['carrot', 'cabbage', 'broccoli', 'strawberry', 'bananas', 'apple'] },
                     protein: { label: 'Protein', icon: 'protein-bin', foods: ['beans', 'egg', 'tofu', 'cheese', 'milk'] },
@@ -683,8 +650,8 @@
 
             const RUSH_EVENTS = [
                 { title: 'Group Arrival', preview: 'Three guests are coming together. Have meals ready.', arrivals: 3 },
-                { title: 'Surplus Donation', preview: 'Extra ingredients are on the way.', stock: { veg: 2, protein: 4, carbs: 2 } },
-                { title: 'Volunteer Help', preview: 'A volunteer will sort donations for 20 seconds.', volunteer: true }
+                { title: 'Surplus Donation', preview: "Ingredients for one batch of each menu dish are on the way.", stock: true },
+                { title: 'Extra Hands', preview: 'Volunteers will double cooking speed for 20 seconds.', extraHands: true }
             ];
 
             let gameLoopInterval = null;
@@ -848,55 +815,66 @@
                 }
             }
 
+            function shuffled(list) {
+                const copy = [...list];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
             function initializeGameState() {
                 gameState = {
-                    score: 0, day: 1, overwhelm: 0, hungryGuestsLeft: 0, coins: 0,
+                    score: 0, day: 1, daysCompleted: 0, overwhelm: 0, hungryGuestsLeft: 0, coins: 0,
                     inventory: { veg: 0, protein: 0, carbs: 0 },
                     totalInventory: { veg: 0, protein: 0, carbs: 0 },
-                    cratesOpened: 0, donationTimer: null, guestArrivalTimer: null, guests: [], cooking: [], readyMeals: [], gameRunning: false,
-                    nextGuestId: 0, nextDonationId: 0, nextMealId: 0, selectedMealId: null,
-                    dayDuration: 60000, dayTimer: null,
-                    volunteerTimer: null, volunteerEndTimer: null,
+                    guests: [], cooking: [], readyMeals: [], gameRunning: false, lastTick: 0,
+                    nextGuestId: 0, nextMealId: 0, selectedMealId: null,
+                    // Countdowns, in ms. The game loop runs them all, so one pause stops everything.
+                    cratesOpened: 0, crateWait: 0, nextArrivalIn: Infinity, dayEndIn: CONFIG.DAY_END_PAUSE,
+                    extraHandsLeft: 0, powerOutLeft: 0, autoSortIn: 0,
+                    arrivedToday: 0, lostToday: 0, rushStarted: false, hasGuestsStarted: false,
                     knownRecipes: MASTER_RECIPE_LIST.slice(0, 4),
-                    eventModifiers: {},
-                    hasGuestsStarted: false,
+                    eventModifiers: {}, eventDeck: shuffled(DAILY_EVENTS), nextEvent: null,
+                    menu: [MASTER_RECIPE_LIST[0]], requests: [],
+                    autoSortOn: true,
                     upgrades: {
-                        autoSort: { level: 0, maxLevel: 3, cost: 100, costMultiplier: 2 },
-                        fasterCooking: { level: 0, maxLevel: 3, cost: 150, costMultiplier: 2 },
-                        extraSlot: { level: 0, maxLevel: 2, cost: 300, costMultiplier: 2 },
-                        guestPatience: { level: 0, maxLevel: 3, cost: 200, costMultiplier: 2 },
-                        bonusPoints: { level: 0, maxLevel: 3, cost: 250, costMultiplier: 2 }
+                        autoSort: { level: 0, maxLevel: 3, cost: 60 },
+                        fasterCooking: { level: 0, maxLevel: 3, cost: 40 },
+                        extraSlot: { level: 0, maxLevel: 2, cost: 70 },
+                        guestPatience: { level: 0, maxLevel: 3, cost: 60 },
+                        bonusPoints: { level: 0, maxLevel: 3, cost: 60 }
                     },
-                    stationLevels: {
-                        sorting: 1, kitchen: 1, serving: 1
-                    },
+                    stationLevels: { sorting: 1, kitchen: 1, serving: 1 },
                     stats: {
                         guestsServed: 0, guestsServedToday: 0, mealsPrepared: 0, itemsSorted: 0, totalSatisfaction: 0,
-                        happyStreak: 0, perfectServings: 0, recoveredFromHighOverwhelm: false, highestDayReached: 1
+                        happyStreak: 0, perfectServings: 0, recipesCooked: new Set(),
+                        wasOverwhelmed: false, recoveredFromHighOverwhelm: false
                     },
-                    achievements: ACHIEVEMENTS.map(a => ({ ...a })),
-                    autoSortTimer: null
+                    achievements: ACHIEVEMENTS.map(a => ({ ...a, unlocked: false }))
                 };
             }
 
-            function endGame(reason) {
+            function endGame(reason, won = false) {
                 if (!gameState.gameRunning) return;
                 gameState.gameRunning = false;
                 clearInterval(gameLoopInterval);
-                clearInterval(gameState.dayTimer);
-                clearTimeout(gameState.donationTimer);
-                clearTimeout(gameState.guestArrivalTimer);
-                clearInterval(gameState.volunteerTimer);
-                clearTimeout(gameState.volunteerEndTimer);
-                if (gameState.autoSortTimer) clearInterval(gameState.autoSortTimer);
-                gameState.guests.forEach(g => clearInterval(g.timer));
-                gameState.cooking.forEach(c => clearInterval(c.timerId));
-                gtag('event', 'game_over', { 'reason': reason, 'final_score': gameState.score, 'day_reached': gameState.day });
+                cancelDrag();
+                if (won) {
+                    const spare = CONFIG.MAX_ANGRY_GUESTS - gameState.hungryGuestsLeft;
+                    gameState.score += spare * CONFIG.SPARE_STRIKE_BONUS;
+                    reason = `You served all seven days! +${spare * CONFIG.SPARE_STRIKE_BONUS} points for keeping angry guests to ${gameState.hungryGuestsLeft}.`;
+                    updateScoreUI();
+                }
+                gtag('event', 'game_over', { 'reason': won ? 'won' : reason, 'final_score': gameState.score, 'day_reached': gameState.day });
 
                 saveHighScore();
 
+                document.getElementById('game-over-title').textContent = won ? 'You Did It!' : 'Game Over!';
+                gameOverModal.classList.toggle('won', won);
                 finalScoreEl.textContent = gameState.score;
-                finalDaysEl.textContent = gameState.day;
+                finalDaysEl.textContent = `${gameState.daysCompleted} of ${DAYS.length}`;
                 finalGuestsEl.textContent = gameState.stats.guestsServed;
                 finalMealsEl.textContent = gameState.stats.mealsPrepared;
                 gameOverReasonEl.textContent = reason;
@@ -904,14 +882,12 @@
                 showModal(gameOverModal);
                 gameOverModal.scrollTop = 0;
                 showGameOverLeaderboard();
+                clearStations();
+                playSound(won ? 'level-up' : 'game-over');
+            }
 
-                sortingAreaEl.innerHTML = '';
-                readyMealsAreaEl.innerHTML = '';
-                guestAreaEl.innerHTML = '';
-                recipeAreaEl.innerHTML = '';
-                cookingSlotsEl.innerHTML = '';
-
-                playSound('game-over');
+            function clearStations() {
+                [sortingAreaEl, readyMealsAreaEl, guestAreaEl, recipeAreaEl, cookingSlotsEl].forEach(el => el.replaceChildren());
             }
 
             function loadHighScore() {
@@ -932,122 +908,175 @@
                 highScoreModalDisplay.textContent = highScore;
             }
 
-            function gameLoop() {
-                if (!gameState.gameRunning) return;
-                updateOverwhelm();
+            // Any open modal or a hidden tab pauses the game.
+            function isPaused() {
+                return document.hidden || !modalOverlay.classList.contains('hidden');
+            }
 
-                if (gameState.overwhelm >= 90 && !gameState.stats.recoveredFromHighOverwhelm) {
-                    gameState.stats.recoveredFromHighOverwhelm = true;
+            function gameLoop() {
+                const now = performance.now();
+                // The cap stops a stalled phone from skipping seconds of a guest's patience.
+                const elapsed = Math.min(now - gameState.lastTick, 250);
+                gameState.lastTick = now;
+                if (!gameState.gameRunning || isPaused()) return;
+
+                tickCrate(elapsed);
+                tickAutoSort(elapsed);
+                tickCooking(elapsed);
+                tickGuests(elapsed);
+                tickArrivals(elapsed);
+                tickOverwhelm(elapsed);
+                updateNavBadges();
+
+                if (gameState.overwhelm >= CONFIG.MAX_OVERWHELM) return endGame('You got overwhelmed! Too many guests were waiting too long.');
+                if (gameState.hungryGuestsLeft >= CONFIG.MAX_ANGRY_GUESTS) return endGame('Too many guests left hungry!');
+                tickDayEnd(elapsed);
+            }
+
+            function tickOverwhelm(elapsed) {
+                const pressure = gameState.guests.reduce((sum, guest) => sum + 1 - guest.satisfaction, 0) * CONFIG.OVERWHELM_PER_GUEST;
+                gameState.overwhelm = Math.min(CONFIG.MAX_OVERWHELM,
+                    Math.max(0, gameState.overwhelm + (pressure - CONFIG.OVERWHELM_RECOVERY) * elapsed / 1000));
+                updateOverwhelmUI();
+
+                const { stats } = gameState;
+                if (gameState.overwhelm >= 80) stats.wasOverwhelmed = true;
+                if (stats.wasOverwhelmed && !stats.recoveredFromHighOverwhelm && gameState.overwhelm <= 40) {
+                    stats.recoveredFromHighOverwhelm = true;
                     checkAchievements();
                 }
-
-                if (gameState.overwhelm >= CONFIG.MAX_OVERWHELM) endGame("You got overwhelmed!");
-                if (gameState.hungryGuestsLeft >= CONFIG.MAX_ANGRY_GUESTS) endGame("Too many guests left hungry!");
             }
 
-            function updateOverwhelm() {
-                let satisfactionPenalty = 0;
-                if (gameState.guests && gameState.guests.length > 0) {
-                    gameState.guests.forEach(g => { satisfactionPenalty += (1 - g.satisfaction) * CONFIG.OVERWHELM_PER_GUEST_TICK; });
+            function tickDayEnd(elapsed) {
+                if (gameState.arrivedToday < DAYS[gameState.day - 1].guests || gameState.guests.length) return;
+                gameState.dayEndIn -= elapsed;
+                if (gameState.dayEndIn <= 0) finishDay();
+            }
+
+            function finishDay() {
+                const { day, lostToday } = gameState;
+                gameState.daysCompleted = day;
+                gtag('event', 'day_complete', { 'day_number': day });
+                const coins = 10 + day * 5;
+                gameState.coins += coins;
+                const perfectBonus = lostToday ? 0 : CONFIG.PERFECT_DAY_BONUS * day;
+                gameState.score += perfectBonus;
+                checkAchievements();
+                updateScoreUI();
+                if (day === DAYS.length) return endGame('', true);
+
+                const news = [];
+                if (perfectBonus) news.push(['check', `Nobody left hungry: +${perfectBonus} points`]);
+                if (gameState.hungryGuestsLeft) {
+                    gameState.hungryGuestsLeft--;
+                    updateAngryGuestsUI();
+                    news.push(['heart', 'Fresh start: one angry guest forgiven']);
                 }
-                if (gameState.day >= 3 && sortingAreaEl.children.length === CONFIG.MAX_DONATION_ITEMS) satisfactionPenalty += 0.08 / gameState.stationLevels.sorting;
+                const recipe = learnNewRecipe();
+                news.push([recipe.art, `New recipe: ${recipe.name}, ${recipe.servings} servings`]);
+                const levelUp = { 2: 'sorting', 4: 'kitchen', 6: 'serving' }[day];
+                if (levelUp) news.push(['party', levelUpStation(levelUp)]);
+                if (day === 1 || day === 3) news.push(['crate', 'Bigger crates from now on']);
 
-                gameState.overwhelm = Math.min(CONFIG.MAX_OVERWHELM,
-                    Math.max(0, gameState.overwhelm + satisfactionPenalty - 0.05));
-                updateOverwhelmUI();
-            }
-
-            function startDayCycle() {
-                gameState.dayTimer = setInterval(() => {
-                    if (!gameState.gameRunning) { clearInterval(gameState.dayTimer); return; }
-                    gameState.day++;
-                    gtag('event', 'day_complete', { 'day_number': gameState.day });
-
-                    gameState.stats.guestsServedToday = 0;
-
-                    if (gameState.day > gameState.stats.highestDayReached) {
-                        gameState.stats.highestDayReached = gameState.day;
-                        checkAchievements();
-                    }
-
-                    getDailyEvent(gameState.day);
-                    refreshDonationButton();
-                    if (gameState.day > 1 && gameState.day % 2 === 0) learnNewRecipe();
-
-                    if (gameState.day === 3) levelUpStation('sorting');
-                    if (gameState.day === 5) levelUpStation('kitchen');
-                    if (gameState.day === 7) levelUpStation('serving');
-
-                    updateDayUI();
-                    updateStatsUI();
-
-                    showNotification(`Day ${gameState.day} has begun!`, 'info');
-                    playSound('day');
-                }, gameState.dayDuration / (1 + gameState.day * 0.15));
-            }
-
-            function levelUpStation(stationName) {
-                gameState.stationLevels[stationName]++;
-                const stationLevelEl = document.getElementById(`${stationName}-level`);
-                if (stationLevelEl) stationLevelEl.textContent = `Level ${gameState.stationLevels[stationName]}`;
-                levelUpTitle.textContent = `Your ${stationName} is now level ${gameState.stationLevels[stationName]}!`;
-
-                switch (stationName) {
-                    case 'sorting':
-                        levelUpDesc.textContent = "A full sorting tray adds less overwhelm.";
-                        break;
-                    case 'kitchen':
-                        levelUpDesc.textContent = "You have one more cooking slot.";
-                        updateCookingSlotsUI();
-                        renderRecipes();
-                        break;
-                    case 'serving':
-                        levelUpDesc.textContent = "Guests are more patient and give more points when satisfied.";
-                        break;
-                }
-                showModal(levelUpModal);
+                gameState.nextEvent = gameState.eventDeck.pop();
+                gameState.menu = chooseMenu(recipe, gameState.nextEvent, day + 1);
+                gameState.requests = [];
+                const next = DAYS[day];
+                document.getElementById('day-modal-title').textContent = `Day ${day} complete!`;
+                document.getElementById('day-modal-summary').textContent =
+                    `${gameState.stats.guestsServedToday} served, ${lostToday} left hungry, +${coins} coins`;
+                document.getElementById('day-modal-news').innerHTML = news.map(([icon, text]) => `<li>${art(icon)} ${text}</li>`).join('');
+                document.getElementById('day-modal-next').innerHTML =
+                    `<strong>Tomorrow: ${next.guests} guests.</strong> ${gameState.nextEvent.description}
+                    <span class="menu-preview">Menu: ${gameState.menu.map(dish => `<span>${art(dish.art)} ${dish.name}</span>`).join(' ')}</span>`;
+                nextDayBtn.textContent = `Start Day ${day + 1}`;
+                updateCoinsUI();
+                showModal(dayModal);
+                dayModal.scrollTop = 0;
+                nextDayBtn.focus({ preventScroll: true });
                 playSound('level-up');
             }
 
-            function learnNewRecipe() {
-                const unknownRecipes = MASTER_RECIPE_LIST.filter(r => !gameState.knownRecipes.some(kr => kr.id === r.id));
-                if (unknownRecipes.length > 0) {
-                    const newRecipe = unknownRecipes[Math.floor(Math.random() * unknownRecipes.length)];
-                    gameState.knownRecipes.push(newRecipe);
-                    renderRecipes();
-                    gtag('event', 'learn_new_recipe', { recipe_name: newRecipe.name, day: gameState.day });
-                    recipeUnlockArt.innerHTML = art(newRecipe.art);
-                    recipeUnlockName.textContent = newRecipe.name;
-                    recipeUnlockServings.textContent = `${newRecipe.servings} servings`;
-                    recipeUnlockIngredients.innerHTML = '';
-                    Object.entries(newRecipe.ingredients).forEach(([type, amount]) => {
-                        if (amount > 0) {
-                            const ingSpan = document.createElement('span');
-                            ingSpan.className = 'recipe-ingredient';
-                            ingSpan.innerHTML = `${art(CONFIG.ITEM_TYPES[type].icon)} x${amount}`;
-                            recipeUnlockIngredients.appendChild(ingSpan);
-                        }
-                    });
-                    recipeUnlockTime.textContent = `${Math.round(newRecipe.cookTime / 1000)}s`;
-                    recipeUnlockBonus.textContent = `+${newRecipe.pointsPerServing} points per serving`;
-                    showModal(recipeUnlockModal);
-                    playSound('recipe');
-                } else {
-                    showNotification("You've learned all available recipes!", 'info');
-                }
+            function startNextDay() {
+                gameState.day++;
+                Object.assign(gameState, {
+                    arrivedToday: 0, lostToday: 0, rushStarted: false, overwhelm: 0,
+                    dayEndIn: CONFIG.DAY_END_PAUSE, nextArrivalIn: CONFIG.QUIET_WAIT
+                });
+                gameState.stats.guestsServedToday = 0;
+                gameState.stats.wasOverwhelmed = false;
+                rushStatus.textContent = '';
+                closeModal(dayModal);
+                recipeAreaEl.replaceChildren();
+                applyEvent(gameState.nextEvent);
+                refreshDonationButton();
+                updateDayUI();
+                updateStatsUI();
+                updateOverwhelmUI();
+                updateShiftGuide();
+                playSound('day');
             }
 
-            function getDailyEvent(day) {
-                if (day === 1) {
-                    dailyEventTextEl.textContent = 'Get your kitchen ready!';
-                    return;
-                }
-                const eventData = DAILY_EVENTS[Math.floor(Math.random() * DAILY_EVENTS.length)];
-                applyEvent(eventData);
+            // The newest recipe is always on tomorrow's menu. Today's dishes sit out if there are enough others.
+            function chooseMenu(newRecipe, event, day) {
+                const picks = [newRecipe];
+                const sponsored = gameState.knownRecipes.find(recipe => recipe.id === event.effect.item);
+                if (sponsored) picks.push(sponsored);
+                const others = shuffled(gameState.knownRecipes.filter(recipe => !picks.includes(recipe)));
+                others.sort((a, b) => gameState.menu.includes(a) - gameState.menu.includes(b));
+                return [...picks, ...others].slice(0, day >= 5 ? 3 : 2);
+            }
+
+            // Deals requests evenly, so the menu is a reliable guide to what to cook ahead.
+            function nextRequest() {
+                if (!gameState.requests.length) gameState.requests = shuffled(gameState.menu);
+                return gameState.requests.pop();
+            }
+
+            function readyMealFor(recipe) {
+                return gameState.readyMeals.find(meal => meal.recipe === recipe);
+            }
+
+            // Waiting guests whose dish is not ready.
+            function unmetRequests(recipe) {
+                const wanted = gameState.guests.filter(guest => guest.request === recipe).length;
+                return Math.max(0, wanted - (readyMealFor(recipe)?.servingsLeft || 0));
+            }
+
+            function refreshRequests() {
+                gameState.guests.forEach(guest => guest.el.classList.toggle('dish-ready', Boolean(readyMealFor(guest.request))));
+                recipeAreaEl.querySelectorAll('.on-menu').forEach(card => {
+                    const waiting = unmetRequests(gameState.menu.find(recipe => recipe.id === card.dataset.recipeId));
+                    const label = card.querySelector('.recipe-demand');
+                    const text = waiting ? `${waiting} waiting` : 'On the menu';
+                    if (label.textContent !== text) label.textContent = text;
+                    label.classList.toggle('wanted', waiting > 0);
+                });
+            }
+
+            function levelUpStation(stationName) {
+                const level = ++gameState.stationLevels[stationName];
+                document.getElementById(`${stationName}-level`).textContent = `Level ${level}`;
+                updateCookingSlotsUI();
+                return {
+                    sorting: 'Sorting level 2: crates arrive 25% faster',
+                    kitchen: 'Kitchen level 2: one more cooking slot',
+                    serving: 'Serving level 2: guests wait 15% longer and score +5'
+                }[stationName];
+            }
+
+            function learnNewRecipe() {
+                const unknown = MASTER_RECIPE_LIST.filter(recipe => !gameState.knownRecipes.includes(recipe));
+                const recipe = unknown[Math.floor(Math.random() * unknown.length)];
+                gameState.knownRecipes.push(recipe);
+                renderRecipes();
+                gtag('event', 'learn_new_recipe', { recipe_name: recipe.name, day: gameState.day });
+                return recipe;
             }
 
             function applyEvent(eventData) {
                 gameState.eventModifiers = {};
+                gameState.powerOutLeft = 0;
                 const { description, effect, icon } = eventData;
                 dailyEventTextEl.textContent = description;
                 eventEffectsEl.innerHTML = '';
@@ -1087,14 +1116,22 @@
                     case 'sorting_bonus':
                         gameState.eventModifiers.sorting_bonus = effect.modifier || 1.5;
                         break;
+                    case 'no_cooking':
+                        gameState.powerOutLeft = effect.duration;
+                        break;
                 }
                 renderRecipes();
-                showNotification(`Event: ${description}`, 'event');
+                readyMealsAreaEl.querySelectorAll('.meal').forEach(updateMealBonus);
+                showNotification(`Day ${gameState.day}: ${description}`, 'event');
             }
 
             function updateScoreUI() { scoreEl.textContent = gameState.score; }
-            function updateCoinsUI() { coinsDisplayEl.textContent = gameState.coins; updateUpgradeButtons(); }
-            function updateDayUI() { dayEl.textContent = gameState.day; }
+            function updateCoinsUI() { coinsDisplayEl.textContent = document.getElementById('day-modal-coins').textContent = gameState.coins; updateUpgradeButtons(); }
+            function updateDayUI() {
+                dayEl.textContent = gameState.day;
+                guestsLeftEl.textContent = DAYS[gameState.day - 1].guests - gameState.arrivedToday + gameState.guests.length;
+                refreshRequests();
+            }
             function updateAngryGuestsUI() { angryGuestsDisplay.textContent = `${gameState.hungryGuestsLeft} / ${CONFIG.MAX_ANGRY_GUESTS}`; }
             function updateInventoryUI() { Object.keys(storageCounts).forEach(type => { storageCounts[type].textContent = gameState.inventory[type]; }); }
             function cookingCapacity() { return CONFIG.BASE_COOKING_SLOTS + gameState.upgrades.extraSlot.level + gameState.stationLevels.kitchen - 1; }
@@ -1104,7 +1141,8 @@
                 mealsPrepared.textContent = gameState.stats.mealsPrepared;
                 const avgSatisfactionValue = gameState.stats.guestsServed > 0 ? Math.round((gameState.stats.totalSatisfaction / gameState.stats.guestsServed) * 100) : 0;
                 avgSatisfaction.textContent = `${avgSatisfactionValue}%`;
-                happyStreakDisplay.textContent = `${gameState.stats.happyStreak} / ${CONFIG.HAPPY_STREAK_SIZE}`;
+                happyStreakDisplay.textContent = gameState.stats.happyStreak;
+                comboEl.textContent = comboMultiplier() > 1 ? `x${comboMultiplier()}` : '';
             }
             function updateOverwhelmUI() {
                 overwhelmBarEl.style.width = `${gameState.overwhelm}%`;
@@ -1114,72 +1152,95 @@
                 else overwhelmBarEl.className = 'progress-bar-fill bg-green-500';
             }
 
+            function cookTimeFor(recipe) {
+                return recipe.cookTime * (gameState.eventModifiers.cooking_speed || 1) * (1 - gameState.upgrades.fasterCooking.level * 0.15);
+            }
+
+            function hasIngredients(recipe) {
+                return Object.entries(recipe.ingredients).every(([type, amount]) => gameState.inventory[type] >= amount);
+            }
+
+            function scoreBonusFor(recipe) {
+                const { score_bonus_item: item, score_bonus: bonus } = gameState.eventModifiers;
+                return item === recipe.id || item === 'all' ? bonus : 0;
+            }
+
+            function createRecipeCard(recipe) {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'recipe-card-new cook-btn';
+                card.dataset.recipeId = recipe.id;
+                card.innerHTML = `
+                    <span class="recipe-icon">${art(recipe.art)}</span>
+                    <span class="recipe-name">${recipe.name}</span>
+                    <span class="recipe-meta"><span class="recipe-servings">${recipe.servings} servings</span> · <span class="recipe-time"></span></span>
+                    <span class="recipe-ingredients">${Object.entries(recipe.ingredients).filter(([, amount]) => amount).map(([type]) =>
+                        `<span class="recipe-ingredient" data-need="${type}">${art(CONFIG.ITEM_TYPES[type].icon)} <span></span></span>`).join('')}</span>
+                    <span class="recipe-action"></span>
+                    ${gameState.menu.includes(recipe) ? '<span class="recipe-demand"></span>' : ''}
+                    <span class="recipe-bonus badge badge-accent"></span>`;
+                card.classList.toggle('on-menu', gameState.menu.includes(recipe));
+                recipeAreaEl.appendChild(card);
+                return card;
+            }
+
+            // Cards update in place. Replacing them could swallow a tap already in progress.
             function renderRecipes() {
-                recipeAreaEl.innerHTML = '';
-                gameState.knownRecipes.forEach(recipe => {
-                    const missing = Object.entries(recipe.ingredients).filter(([type, amount]) => gameState.inventory[type] < amount);
-                    const slotsFull = gameState.cooking.length >= cookingCapacity();
-                    const canCook = missing.length === 0 && !slotsFull;
-                    const cookingSpeedModifier = (gameState.eventModifiers.cooking_speed || 1) * (1 - (gameState.upgrades.fasterCooking.level * 0.1));
-                    const cookTimeSec = Math.round((recipe.cookTime * cookingSpeedModifier) / 1000);
-                    const recipeCard = document.createElement('div');
-                    recipeCard.className = `recipe-card-new ${!canCook ? 'opacity-50' : ''}`;
-                    recipeCard.innerHTML = `
-                <div class="recipe-banner"></div>
-                <div class="recipe-icon">${art(recipe.art)}</div>
-                <div class="recipe-body">
-                    <div class="recipe-heading">
-                        <h3 class="recipe-name">${recipe.name}</h3>
-                        <span class="recipe-servings">${recipe.servings} servings</span>
-                    </div>
-                    <div class="recipe-ingredients">
-                        ${Object.entries(recipe.ingredients).map(([type, amount]) =>
-                        amount > 0 ? `<span class="recipe-ingredient ${gameState.inventory[type] >= amount ? 'stocked' : 'missing'}"
-                            title="${CONFIG.ITEM_TYPES[type].label}: ${gameState.inventory[type]} available, ${amount} needed">
-                            ${art(CONFIG.ITEM_TYPES[type].icon)} <span aria-label="${CONFIG.ITEM_TYPES[type].label}: ${gameState.inventory[type]} available, ${amount} needed">${Math.min(gameState.inventory[type], amount)}/${amount}</span>
-                        </span>` : ''
-                    ).join('')}
-                    </div>
-                    <div class="recipe-stats">
-                        <span>Cook time: ${cookTimeSec}s</span>
-                        <button data-recipe-id="${recipe.id}" class="cook-btn btn-primary py-1 px-3 text-sm ${!canCook ? 'opacity-50 cursor-not-allowed' : ''}" ${!canCook ? 'disabled' : ''}>
-                            ${canCook ? 'Cook' : slotsFull ? 'Slots full' : 'More food needed'}
-                        </button>
-                    </div>
-                </div>
-            `;
-                    if (gameState.eventModifiers.score_bonus_item === recipe.id || gameState.eventModifiers.score_bonus_item === 'all') {
-                        const bonusBadge = document.createElement('div');
-                        bonusBadge.className = 'absolute top-0 right-0 m-2 badge badge-accent glow-animation';
-                        bonusBadge.textContent = `+${gameState.eventModifiers.score_bonus} Bonus!`;
-                        recipeCard.appendChild(bonusBadge);
-                    }
-                    recipeAreaEl.appendChild(recipeCard);
+                const slotsFull = gameState.cooking.length >= cookingCapacity();
+                const powerOut = gameState.powerOutLeft > 0;
+                // Menu dishes come first. The order holds all day, so cards never move under a finger.
+                const listed = new Set([...gameState.menu.filter(recipe => gameState.knownRecipes.includes(recipe)), ...gameState.knownRecipes]);
+                listed.forEach(recipe => {
+                    const card = recipeAreaEl.querySelector(`[data-recipe-id="${recipe.id}"]`) || createRecipeCard(recipe);
+                    const stocked = hasIngredients(recipe);
+                    card.disabled = !stocked || slotsFull || powerOut;
+                    card.querySelector('.recipe-time').textContent = `${Math.round(cookTimeFor(recipe) / 1000)}s`;
+                    card.querySelector('.recipe-action').textContent = !stocked ? 'Need food' : powerOut ? 'Power out' : slotsFull ? 'Slots full' : 'Cook';
+                    card.querySelectorAll('[data-need]').forEach(chip => {
+                        const { need } = chip.dataset;
+                        const amount = recipe.ingredients[need];
+                        const label = `${CONFIG.ITEM_TYPES[need].label}: ${gameState.inventory[need]} available, ${amount} needed`;
+                        const ready = gameState.inventory[need] >= amount;
+                        chip.classList.toggle('stocked', ready);
+                        chip.classList.toggle('missing', !ready);
+                        chip.title = label;
+                        chip.lastElementChild.textContent = `${Math.min(gameState.inventory[need], amount)}/${amount}`;
+                    });
+                    const bonus = scoreBonusFor(recipe);
+                    card.querySelector('.recipe-bonus').textContent = bonus ? `+${bonus}` : '';
+                });
+                refreshRequests();
+            }
+
+            function upgradeCost({ cost, level }) { return cost * 2 ** level; }
+
+            function updateUpgradeButtons() {
+                dayModal.querySelectorAll('[data-upgrade]').forEach(row => {
+                    const upgrade = gameState.upgrades[row.dataset.upgrade];
+                    const button = row.querySelector('button');
+                    const maxed = upgrade.level >= upgrade.maxLevel;
+                    const name = row.querySelector('.power-up-name').textContent;
+                    button.innerHTML = maxed ? 'Max' : `${upgradeCost(upgrade)} ${art('coin')}`;
+                    button.setAttribute('aria-label', maxed ? `${name}: fully upgraded` : `Buy ${name} for ${upgradeCost(upgrade)} coins`);
+                    button.disabled = maxed || gameState.coins < upgradeCost(upgrade);
                 });
             }
 
-            function updateUpgradeButtons() {
-                const upgrades = [
-                    { el: autoSortUpgrade, config: gameState.upgrades.autoSort },
-                    { el: fasterCookingUpgrade, config: gameState.upgrades.fasterCooking },
-                    { el: extraSlotUpgrade, config: gameState.upgrades.extraSlot },
-                    { el: guestPatienceUpgrade, config: gameState.upgrades.guestPatience },
-                    { el: bonusPointsUpgrade, config: gameState.upgrades.bonusPoints }
-                ];
-                upgrades.forEach(({ el, config }) => {
-                    const button = el.querySelector('button');
-                    if (config.level >= config.maxLevel) {
-                        button.textContent = "MAX LEVEL";
-                        button.disabled = true;
-                        button.classList.add('opacity-50', 'cursor-not-allowed');
-                    } else {
-                        const cost = config.cost * Math.pow(config.costMultiplier, config.level);
-                        button.innerHTML = `${cost} ${art('coin')}`;
-                        button.disabled = gameState.coins < cost;
-                        button.classList.toggle('opacity-50', gameState.coins < cost);
-                        button.classList.toggle('cursor-not-allowed', gameState.coins < cost);
-                    }
-                });
+            function closeModal(modalEl) {
+                modalEl.classList.add('hidden');
+                modalOverlay.classList.add('hidden');
+                document.body.classList.remove('modal-open');
+            }
+
+            function pauseGame() {
+                if (!gameState.gameRunning || !modalOverlay.classList.contains('hidden')) return;
+                showModal(pauseModal);
+                document.getElementById('resume-btn').focus({ preventScroll: true });
+            }
+
+            function resumeGame() {
+                closeModal(pauseModal);
+                pauseBtn.focus({ preventScroll: true });
             }
 
             function showModal(modalEl) {
@@ -1194,7 +1255,9 @@
 
             function startGame() {
                 scoreSubmission = null;
+                clearInterval(gameLoopInterval);
                 initializeGameState();
+                clearStations();
                 gtag('event', 'game_start');
                 gameState.gameRunning = true;
                 landingPage.hidden = true;
@@ -1203,9 +1266,7 @@
                 document.body.classList.remove('landing-mode', 'modal-open');
                 window.scrollTo(0, 0);
                 if (!soundsLoaded) loadSounds();
-                draggedItem = null;
                 setSortSelection(null);
-                storageBins.forEach(bin => bin.classList.remove('over'));
                 ['sorting', 'kitchen', 'serving'].forEach(name => {
                     document.getElementById(`${name}-level`).textContent = 'Level 1';
                 });
@@ -1214,7 +1275,8 @@
                 rushPreview.textContent = '';
                 rushEventStatus.textContent = '';
                 eventEffectsEl.replaceChildren();
-                getDailyEvent(1);
+                dailyEventTextEl.textContent = 'Get your kitchen ready!';
+                gameState.lastTick = performance.now();
                 gameLoopInterval = setInterval(gameLoop, 100);
                 activateStation('donations-station', false);
                 refreshDonationButton();
@@ -1222,7 +1284,7 @@
                 updateShiftGuide();
                 updateScoreUI(); updateCoinsUI(); updateDayUI(); updateAngryGuestsUI(); updateInventoryUI(); updateCookingSlotsUI(); updateStatsUI();
                 renderRecipes();
-                setupAutoSort();
+                updateOverwhelmUI(); updateAutoSortToggle(); updateNavBadges();
                 playSound('start');
                 // After starting, show a quick tour if the user hasn\'t opted out
                 setTimeout(() => {
@@ -1249,9 +1311,7 @@
             }
 
             function closeQuickTour(savePreference = false) {
-                document.getElementById('quick-tour-modal').classList.add('hidden');
-                modalOverlay.classList.add('hidden');
-                document.body.classList.remove('modal-open');
+                closeModal(document.getElementById('quick-tour-modal'));
                 if (savePreference && document.getElementById('dont-show-tour').checked) {
                     localStorage.setItem('hopesCornerHideTour', 'true');
                 }
@@ -1272,26 +1332,37 @@
                 }
             });
 
-            function setupAutoSort() {
-                if (gameState.autoSortTimer) clearInterval(gameState.autoSortTimer);
-                if (gameState.upgrades.autoSort.level > 0) {
-                    const interval = 10000 / gameState.upgrades.autoSort.level;
-                    gameState.autoSortTimer = setInterval(() => {
-                        if (!gameState.gameRunning) return;
-                        autoSort();
-                    }, interval);
-                }
+            function updateAutoSortToggle() {
+                const { level } = gameState.upgrades.autoSort;
+                autoSortToggle.classList.toggle('hidden', !level);
+                autoSortToggle.setAttribute('aria-pressed', String(gameState.autoSortOn));
+                autoSortToggle.innerHTML = `${art('robot')} Auto: ${gameState.autoSortOn ? 'On' : 'Off'}`;
             }
 
-            function autoSort() {
-                const item = sortingAreaEl.querySelector('.donation-item:not(.selected)') || selectedDonationForSort;
-                if (item) sortDonation(item, item.dataset.type, false);
+            function resetAutoSort(wait = CONFIG.AUTO_SORT_INTERVAL / gameState.upgrades.autoSort.level) {
+                sortingAreaEl.querySelector('.helper-target')?.classList.remove('helper-target');
+                gameState.autoSortIn = wait;
+            }
+
+            // The assistant marks its item first and never touches the one the player holds.
+            function tickAutoSort(elapsed) {
+                if (!gameState.upgrades.autoSort.level || !gameState.autoSortOn) return;
+                const item = sortingAreaEl.querySelector('.donation-item:not(.selected)');
+                if (!item) return resetAutoSort();
+                gameState.autoSortIn -= elapsed;
+                if (gameState.autoSortIn > CONFIG.AUTO_SORT_WARNING) return;
+                const target = sortingAreaEl.querySelector('.helper-target:not(.selected)') || item;
+                target.classList.add('helper-target');
+                if (gameState.autoSortIn > 0) return;
+                sortDonation(target, target.dataset.type, false);
+                resetAutoSort();
             }
 
             function setSortSelection(item) {
                 selectedDonationForSort?.classList.remove('selected');
                 selectedDonationForSort?.setAttribute('aria-pressed', 'false');
                 selectedDonationForSort = item;
+                item?.classList.remove('helper-target');
                 item?.classList.add('selected');
                 item?.setAttribute('aria-pressed', 'true');
                 storageBins.forEach(bin => {
@@ -1339,7 +1410,6 @@
                 const food = fixedFood || foods[Math.floor(Math.random() * foods.length)];
                 const item = document.createElement('button');
                 item.type = 'button';
-                item.draggable = true;
                 item.className = 'donation-item';
                 item.dataset.type = type;
                 item.dataset.food = food;
@@ -1351,34 +1421,55 @@
             function nextCrateTypes() {
                 if (gameState.cratesOpened === 0) return STARTER_CRATE;
 
-                const extraType = Object.keys(gameState.eventModifiers.DONATION_MULTIPLIER || {})
-                    .find(type => gameState.eventModifiers.DONATION_MULTIPLIER[type] > 1);
-                return extraType ? [...STARTER_CRATE, extraType] : STARTER_CRATE;
+                const crate = ['protein', 'veg', 'carbs'];
+                const multipliers = gameState.eventModifiers.DONATION_MULTIPLIER || {};
+                const extraType = Object.keys(multipliers).find(type => multipliers[type] > 1);
+                if (extraType) crate.push(extraType);
+                // The rest of the crate goes to whatever two rounds of the menu are shortest on.
+                const spare = { veg: 0, protein: 0, carbs: 0 };
+                for (const type in spare) {
+                    const needed = gameState.menu.reduce((sum, recipe) => sum + 2 * (recipe.ingredients[type] || 0), 0);
+                    const inTray = sortingAreaEl.querySelectorAll(`[data-type="${type}"]`).length;
+                    spare[type] = gameState.inventory[type] + inTray + crate.filter(item => item === type).length - needed;
+                }
+                const extras = 1 + (gameState.day >= 2) + (gameState.day >= 4);
+                for (let i = 0; i < extras; i++) {
+                    const shortest = Object.keys(spare).reduce((a, b) => spare[b] < spare[a] ? b : a);
+                    crate.push(shortest);
+                    spare[shortest]++;
+                }
+                return crate;
             }
 
             function refreshDonationButton() {
-                const hasRoom = sortingAreaEl.children.length + nextCrateTypes().length <= CONFIG.MAX_DONATION_ITEMS;
-                acceptDonationBtn.disabled = Boolean(gameState.donationTimer) || !hasRoom;
-                const label = !hasRoom ? 'Clear some space' : gameState.donationTimer ? 'Crate on its way' : 'Accept Donation';
+                const overflow = sortingAreaEl.children.length + nextCrateTypes().length - CONFIG.MAX_DONATION_ITEMS;
+                const waiting = gameState.crateWait > 0;
+                acceptDonationBtn.disabled = waiting || overflow > 0;
+                const label = overflow > 0 ? `Sort ${overflow} more first` : waiting ? 'Crate on its way' : 'Accept Donation';
                 if (acceptDonationBtn.textContent.trim() !== label) {
                     acceptDonationBtn.innerHTML = `${art('crate')} ${label}`;
                 }
             }
 
+            function tickCrate(elapsed) {
+                if (gameState.crateWait <= 0) return;
+                gameState.crateWait -= elapsed;
+                if (gameState.crateWait <= 0) refreshDonationButton();
+            }
+
             function startCooking(recipe) {
-                if (!gameState.gameRunning || gameState.cooking.length >= cookingCapacity() ||
-                    Object.entries(recipe.ingredients).some(([type, amount]) => gameState.inventory[type] < amount)) return;
+                if (!gameState.gameRunning || gameState.powerOutLeft > 0 ||
+                    gameState.cooking.length >= cookingCapacity() || !hasIngredients(recipe)) return;
                 gtag('event', 'cook_recipe', { recipe_name: recipe.name, day: gameState.day });
 
                 Object.entries(recipe.ingredients).forEach(([ing, amount]) => { gameState.inventory[ing] -= amount; });
                 updateInventoryUI();
 
                 const mealId = `cooking-${gameState.nextMealId++}`;
-                const cookingSpeedModifier = (gameState.eventModifiers.cooking_speed || 1) * (1 - (gameState.upgrades.fasterCooking.level * 0.1));
-                const cookTime = recipe.cookTime * cookingSpeedModifier;
+                const cookTime = cookTimeFor(recipe);
                 const progressCard = document.createElement('div');
                 progressCard.id = mealId;
-                progressCard.className = 'bg-white rounded-lg p-3 shadow';
+                progressCard.className = 'cooking-card';
                 progressCard.innerHTML = `
             <div class="flex justify-between items-center mb-1 text-gray-800">
                 <span class="font-medium text-sm">${art(recipe.art)} ${recipe.name}</span>
@@ -1390,46 +1481,55 @@
                 cookingSlotsEl.appendChild(progressCard);
                 playSound('start-cook');
 
-                const timerId = setInterval(() => {
-                    const cookingMeal = gameState.cooking.find(m => m.id === mealId);
-                    if (!cookingMeal || !gameState.gameRunning) {
-                        clearInterval(timerId);
-                        if (progressCard.parentElement) progressCard.remove();
-                        return;
-                    }
-                    cookingMeal.timeLeft -= 100;
-                    const progress = 100 - (cookingMeal.timeLeft / cookTime) * 100;
-                    const pBarFill = progressCard.querySelector('.progress-bar-fill');
-                    const timeRemaining = progressCard.querySelector('.cook-time-remaining');
-                    if (pBarFill) pBarFill.style.width = `${progress}%`;
-                    if (timeRemaining) timeRemaining.textContent = `${Math.ceil(cookingMeal.timeLeft / 1000)}s`;
-
-                    if (cookingMeal.timeLeft <= 0) {
-                        clearInterval(timerId);
-                        if (progressCard.parentElement) {
-                            progressCard.classList.add('pulse-animation');
-                            setTimeout(() => { if (progressCard.parentElement) progressCard.remove(); }, 500);
-                        }
-                        gameState.cooking = gameState.cooking.filter(m => m.id !== mealId);
-                        createReadyMeal(recipe);
-                        gameState.stats.mealsPrepared++;
-                        checkAchievements();
-                        updateCookingSlotsUI();
-                        renderRecipes();
-                        updateStatsUI();
-                        updateShiftGuide();
-                        playSound('meal-ready');
-                    }
-                }, 100);
-
-                gameState.cooking.push({ id: mealId, recipe: recipe, timeLeft: cookTime, timerId: timerId });
+                gameState.cooking.push({ recipe, cookTime, timeLeft: cookTime, el: progressCard });
                 updateCookingSlotsUI();
                 renderRecipes();
                 updateShiftGuide();
                 playSound('cook');
             }
 
+            function tickCooking(elapsed) {
+                if (gameState.powerOutLeft > 0) {
+                    gameState.powerOutLeft -= elapsed;
+                    if (gameState.powerOutLeft <= 0) renderRecipes();
+                }
+                const speed = gameState.extraHandsLeft > 0 ? 2 : 1;
+                if (gameState.extraHandsLeft > 0) {
+                    gameState.extraHandsLeft -= elapsed;
+                    rushEventStatus.textContent = gameState.extraHandsLeft > 0 ? 'Extra hands: cooking at double speed.' : '';
+                }
+                for (const meal of [...gameState.cooking]) {
+                    meal.timeLeft = Math.max(0, meal.timeLeft - elapsed * speed);
+                    meal.el.querySelector('.progress-bar-fill').style.width = `${100 - meal.timeLeft / meal.cookTime * 100}%`;
+                    meal.el.querySelector('.cook-time-remaining').textContent = `${Math.ceil(meal.timeLeft / 1000)}s`;
+                    if (meal.timeLeft > 0) continue;
+                    meal.el.remove();
+                    gameState.cooking = gameState.cooking.filter(other => other !== meal);
+                    createReadyMeal(meal.recipe);
+                    gameState.stats.mealsPrepared++;
+                    gameState.stats.recipesCooked.add(meal.recipe.id);
+                    checkAchievements();
+                    updateCookingSlotsUI();
+                    renderRecipes();
+                    updateStatsUI();
+                    updateShiftGuide();
+                    playSound('meal-ready');
+                }
+            }
+
+            function updateMealBonus(mealEl) {
+                const meal = gameState.readyMeals.find(m => m.id === mealEl.id);
+                const bonus = meal ? scoreBonusFor(meal.recipe) : 0;
+                mealEl.querySelector('.meal-bonus').textContent = bonus ? `+${bonus} bonus points` : '';
+            }
+
             function createReadyMeal(recipe) {
+                const sameDish = gameState.readyMeals.find(meal => meal.recipe === recipe);
+                if (sameDish) {
+                    sameDish.servingsLeft += recipe.servings;
+                    document.getElementById(sameDish.id).querySelector('.servings-count').textContent = `x${sameDish.servingsLeft}`;
+                    return;
+                }
                 const mealId = `meal-${gameState.nextMealId++}`;
                 const newMeal = { id: mealId, recipe: recipe, servingsLeft: recipe.servings };
                 gameState.readyMeals.push(newMeal);
@@ -1444,50 +1544,58 @@
             <span class="meal-name">
                 <span>${art(recipe.art)} ${recipe.name}</span>
                 <span class="servings-count font-bold ml-2 px-2 py-0.5 bg-white rounded-full text-sm" style="color: var(--primary)">x${newMeal.servingsLeft}</span>
-            </span>`;
+            </span>
+            <span class="meal-bonus"></span>`;
                 readyMealsAreaEl.appendChild(mealEl);
 
-                if (gameState.eventModifiers.score_bonus_item === recipe.id || gameState.eventModifiers.score_bonus_item === 'all') {
-                    const bonusBadge = document.createElement('span');
-                    bonusBadge.className = 'block text-xs mt-1 p-0.5 rounded text-center glow-animation';
-                    bonusBadge.style.backgroundColor = 'rgba(215, 119, 6, 0.2)';
-                    bonusBadge.style.color = 'var(--accent)';
-                    bonusBadge.textContent = `+${gameState.eventModifiers.score_bonus} Bonus Points!`;
-                    mealEl.appendChild(bonusBadge);
-                }
+                updateMealBonus(mealEl);
 
                 if (!gameState.hasGuestsStarted) {
                     gameState.hasGuestsStarted = true;
                     dailyEventTextEl.textContent = 'The kitchen is open!';
-                    startDayCycle();
-                    spawnGuest();
+                    gameState.nextArrivalIn = 0;
                 }
+            }
+
+            function comboMultiplier() {
+                return Math.min(CONFIG.MAX_COMBO, 1 + Math.floor(gameState.stats.happyStreak / CONFIG.COMBO_STEP));
+            }
+
+            // Quick service builds the combo. Serving a worried guest, or losing one, ends it.
+            function updateCombo(satisfaction) {
+                const before = comboMultiplier();
+                if (satisfaction > CONFIG.HAPPY_PATIENCE) gameState.stats.happyStreak++;
+                else if (satisfaction <= CONFIG.WORRIED_PATIENCE) gameState.stats.happyStreak = 0;
+                const after = comboMultiplier();
+                if (after > before) showNotification(`Combo x${after}! Keep serving happy guests.`, 'event');
+                if (after < before) showNotification('Combo lost. Serve guests sooner to rebuild it.');
+            }
+
+            function selectMeal(mealId) {
+                gameState.selectedMealId = mealId;
+                readyMealsAreaEl.querySelectorAll('.meal').forEach(mealEl => {
+                    mealEl.classList.toggle('ring-4', mealEl.id === mealId);
+                    mealEl.setAttribute('aria-pressed', String(mealEl.id === mealId));
+                });
+                instructionTextEl.textContent = mealId ? 'Tap a guest to serve this dish. A substitute earns half points.' : SERVE_PROMPT;
             }
 
             function serveGuest(guestId) {
                 if (!gameState.gameRunning) return;
-                const mealIndex = gameState.selectedMealId
-                    ? gameState.readyMeals.findIndex(m => m.id === gameState.selectedMealId)
-                    : 0;
                 const guestIndex = gameState.guests.findIndex(g => g.id === guestId);
-                if (mealIndex === -1 || guestIndex === -1) return;
-                const meal = gameState.readyMeals[mealIndex];
                 const guest = gameState.guests[guestIndex];
-                if (!meal || !guest) return;
-
-                let recipeBonus = 0;
-                if (gameState.eventModifiers.score_bonus_item === meal.recipe.id || gameState.eventModifiers.score_bonus_item === 'all') {
-                    recipeBonus = gameState.eventModifiers.score_bonus;
+                if (!guest) return;
+                const meal = gameState.readyMeals.find(m => m.id === gameState.selectedMealId) || readyMealFor(guest.request);
+                if (!meal) {
+                    showNotification(`${guest.name} wants ${guest.request.name}. Cook it, or tap a ready dish first to offer a substitute.`);
+                    return;
                 }
+                const mealIndex = gameState.readyMeals.indexOf(meal);
+                const matched = meal.recipe === guest.request;
 
-                let bonusPoints = Math.floor(guest.satisfaction * 5) + recipeBonus;
-                gameState.stats.happyStreak = guest.satisfaction > CONFIG.HAPPY_PATIENCE
-                    ? gameState.stats.happyStreak + 1 : 0;
-                if (gameState.stats.happyStreak === CONFIG.HAPPY_STREAK_SIZE) {
-                    bonusPoints += CONFIG.HAPPY_STREAK_BONUS;
-                    gameState.stats.happyStreak = 0;
-                    showNotification(`Happy Streak! +${CONFIG.HAPPY_STREAK_BONUS} points`, 'event');
-                }
+                let bonusPoints = Math.floor(guest.satisfaction * 5 * (gameState.eventModifiers.guest_satisfaction || 1)) + scoreBonusFor(meal.recipe);
+                const multiplier = comboMultiplier();
+                if (matched || guest.satisfaction <= CONFIG.WORRIED_PATIENCE) updateCombo(guest.satisfaction);
                 if (guest.satisfaction <= CONFIG.LAST_CALL_PATIENCE) {
                     bonusPoints += CONFIG.JUST_IN_TIME_BONUS;
                     showNotification(`Just in Time! +${CONFIG.JUST_IN_TIME_BONUS} points`, 'event');
@@ -1495,11 +1603,11 @@
                 if (gameState.upgrades.bonusPoints.level > 0) bonusPoints += gameState.upgrades.bonusPoints.level * 2;
 
                 const basePoints = CONFIG.SCORE_PER_GUEST + meal.recipe.pointsPerServing + (gameState.stationLevels.serving - 1) * 5;
-                const totalPoints = basePoints + bonusPoints;
+                const totalPoints = Math.floor((basePoints + bonusPoints) * multiplier / (matched ? 1 : 2));
                 gtag('event', 'serve_guest', { recipe_name: meal.recipe.name, guest_satisfaction: guest.satisfaction, day: gameState.day });
                 gameState.score += totalPoints;
 
-                let coinAward = CONFIG.COIN_PER_GUEST;
+                let coinAward = matched ? CONFIG.COIN_PER_GUEST : CONFIG.SUBSTITUTE_COINS;
                 if (gameState.eventModifiers.coin_bonus) coinAward *= gameState.eventModifiers.coin_bonus;
                 gameState.coins += coinAward;
 
@@ -1516,8 +1624,8 @@
                     if (guest.satisfaction > 0.8) createParticle(guestEl, 'heart');
                 }
 
-                clearInterval(guest.timer);
                 gameState.guests.splice(guestIndex, 1);
+                updateDayUI();
                 if (guestEl) {
                     setGuestMood(guestEl, 'served');
                     guestEl.disabled = true;
@@ -1537,9 +1645,6 @@
                         mealEl.style.opacity = '0';
                         setTimeout(() => { if (mealEl.parentElement) mealEl.remove(); }, 300);
                     }
-                    gameState.selectedMealId = null;
-                    mealEl?.classList.remove('ring-4');
-                    instructionTextEl.textContent = SERVE_PROMPT;
                 } else {
                     if (mealEl) {
                         const servingsSpan = mealEl.querySelector('.servings-count');
@@ -1547,6 +1652,8 @@
                     }
                 }
 
+                selectMeal(null);
+                refreshRequests();
                 gameState.overwhelm = Math.max(0, gameState.overwhelm - 5);
                 updateScoreUI();
                 updateCoinsUI();
@@ -1567,88 +1674,88 @@
                 guestEl.querySelector('.guest-status').textContent = GUEST_MOOD_STATUS[mood];
             }
 
-            function rushWave(guestIndex) {
-                return Math.max(0, Math.floor((guestIndex - CONFIG.OPENING_GUESTS) / CONFIG.GUESTS_PER_RUSH_WAVE) + 1);
+            // From day 2, the middle of each day is a rush.
+            function isRush(guestIndex) {
+                if (gameState.day === 1) return false;
+                const { guests } = DAYS[gameState.day - 1];
+                const start = Math.floor(guests / 2);
+                return guestIndex >= start && guestIndex < start + Math.max(3, Math.ceil(guests * 0.3));
             }
 
-            function rushEventFor(wave) {
-                return RUSH_EVENTS[(wave - 1) % RUSH_EVENTS.length];
+            function rushEventToday() {
+                return RUSH_EVENTS[(gameState.day - 2) % RUSH_EVENTS.length];
             }
 
-            function startVolunteerHelp() {
-                clearInterval(gameState.volunteerTimer);
-                clearTimeout(gameState.volunteerEndTimer);
-                rushEventStatus.textContent = 'Volunteer on duty for 20 seconds.';
-                gameState.volunteerTimer = setInterval(autoSort, CONFIG.VOLUNTEER_SORT_INTERVAL);
-                gameState.volunteerEndTimer = setTimeout(() => {
-                    clearInterval(gameState.volunteerTimer);
-                    rushEventStatus.textContent = '';
-                }, CONFIG.VOLUNTEER_DURATION);
-            }
-
-            function startRushEvent(wave, event) {
-                rushStatus.textContent = `Rush ${wave}`;
+            function startRush(event) {
+                gameState.rushStarted = true;
                 rushPreview.textContent = '';
-                showNotification(`Rush ${wave}: ${event.title}!`, 'event');
+                showNotification(event.stock ? 'Rush: pantry stocked for the whole menu!' : `Rush: ${event.title}!`, 'event');
                 if (event.stock) {
-                    for (const [type, amount] of Object.entries(event.stock)) {
+                    for (const [type, amount] of gameState.menu.flatMap(recipe => Object.entries(recipe.ingredients))) {
                         gameState.inventory[type] += amount;
                         gameState.totalInventory[type] += amount;
                     }
                     updateInventoryUI();
                     renderRecipes();
                     checkAchievements();
-                    showNotification('Pantry stocked: +2 Produce, +4 Protein, +2 Carbs.', 'event');
                 }
-                if (event.volunteer) startVolunteerHelp();
+                if (event.extraHands) gameState.extraHandsLeft = CONFIG.EXTRA_HANDS_DURATION;
             }
 
-            function spawnGuest() {
-                if (!gameState.gameRunning) return;
-                const wave = rushWave(gameState.nextGuestId);
-                const event = wave > rushWave(gameState.nextGuestId - 1) ? rushEventFor(wave) : null;
-                if (event) startRushEvent(wave, event);
+            function tickArrivals(elapsed) {
+                if (gameState.arrivedToday >= DAYS[gameState.day - 1].guests) return;
+                gameState.nextArrivalIn -= elapsed;
+                // Clearing the line brings the next guest sooner, so fast players never wait around.
+                if (gameState.hasGuestsStarted && !gameState.guests.length && gameState.menu.some(readyMealFor)) {
+                    gameState.nextArrivalIn = Math.min(gameState.nextArrivalIn, CONFIG.QUIET_WAIT);
+                }
+                if (gameState.nextArrivalIn <= 0) admitGuests();
+            }
 
-                for (let i = 0; i < (event?.arrivals ?? 1); i++) createGuest(wave);
+            function admitGuests() {
+                const { guests, gap } = DAYS[gameState.day - 1];
+                const rush = isRush(gameState.arrivedToday);
+                const event = rush && !gameState.rushStarted ? rushEventToday() : null;
+                if (event) startRush(event);
+                rushStatus.textContent = rush ? 'Rush' : '';
 
-                const nextWave = rushWave(gameState.nextGuestId);
-                if (nextWave > wave) {
-                    const upcoming = rushEventFor(nextWave);
+                const arrivals = Math.min(event?.arrivals ?? 1, guests - gameState.arrivedToday);
+                for (let i = 0; i < arrivals; i++) createGuest();
+                gameState.arrivedToday += arrivals;
+
+                const rushNext = isRush(gameState.arrivedToday);
+                if (rushNext && !gameState.rushStarted) {
+                    const upcoming = rushEventToday();
                     rushPreview.textContent = `Next rush: ${upcoming.title}. ${upcoming.preview}`;
                 }
-                const openingDelay = Math.max(6000, 22000 - (gameState.day - 1) * 1100);
-                const nextGuestDelay = Math.max(nextWave ? 3500 : 6000,
-                    openingDelay * 0.7 ** nextWave / (gameState.eventModifiers.guest_arrival_speed || 1));
-                gameState.guestArrivalTimer = setTimeout(spawnGuest, nextGuestDelay);
+                gameState.nextArrivalIn = gap * (rushNext ? CONFIG.RUSH_GAP : 1) / (gameState.eventModifiers.guest_arrival_speed || 1);
+                updateDayUI();
                 updateShiftGuide();
                 playSound('guest-arrive');
             }
 
-            function createGuest(wave) {
+            function createGuest() {
                 const guestId = gameState.nextGuestId++;
                 const id = `guest-${guestId}`;
-                const openingWaitTime = Math.max(40000, 65000 - gameState.day * 5000);
-                const baseWaitTime = Math.max(16000, openingWaitTime * 0.8 ** wave);
-                const patienceModifier = (gameState.eventModifiers.guest_patience || 1) *
+                const waitTime = DAYS[gameState.day - 1].patience * (gameState.eventModifiers.guest_patience || 1) *
                     (1 + gameState.upgrades.guestPatience.level * 0.15 + (gameState.stationLevels.serving - 1) * 0.15);
-                const waitTime = baseWaitTime * patienceModifier;
-                const guest = { id: id, satisfaction: 1, timer: null, waitTime: waitTime };
                 const guestEl = document.createElement('button');
                 guestEl.type = 'button';
                 guestEl.id = id;
                 guestEl.className = 'guest';
-                guestEl.style.backgroundColor = 'rgba(147, 51, 234, 0.2)';
-                guestEl.style.borderColor = 'rgba(147, 51, 234, 0.3)';
                 const person = GUESTS[guestId % GUESTS.length];
                 guestEl.dataset.portrait = person.portrait;
                 guestEl.dataset.mood = 'arrived';
-                guestEl.setAttribute('aria-label', `Serve ${person.name}`);
+                const request = nextRequest();
+                guestEl.dataset.request = request.id;
+                guestEl.setAttribute('aria-label', `Serve ${person.name}, who wants ${request.name}`);
                 guestEl.setAttribute('aria-describedby', `${id}-status`);
                 guestEl.innerHTML = `
             <span class="guest-person">
                 ${art(`${person.portrait}-arrived`, 'guest-portrait')}
                 <span><strong>${person.name}</strong><small class="guest-status" id="${id}-status">Just arrived</small></span>
             </span>
+            <span class="guest-request">${art(request.art)} <span>${request.name}</span></span>
             <span class="progress-bar guest-patience">
                 <span class="satisfaction-bar progress-bar-fill" style="width: 100%;"></span>
             </span>`;
@@ -1657,64 +1764,68 @@
                     const portrait = new Image();
                     portrait.src = `assets/art/${person.portrait}-${mood}.webp`;
                 });
+                gameState.guests.push({ id, name: person.name, request, satisfaction: 1, waitTime, el: guestEl });
+            }
 
-                guest.timer = setInterval(() => {
-                    const guestToUpdate = gameState.guests.find(g => g.id === id);
-                    if (!guestToUpdate || !gameState.gameRunning) { clearInterval(guest.timer); return; }
-                    guestToUpdate.satisfaction = Math.max(0, guestToUpdate.satisfaction - 100 / guest.waitTime);
-                    const thisGuestEl = document.getElementById(id);
-                    if (thisGuestEl) {
-                        const satBar = thisGuestEl.querySelector('.satisfaction-bar');
-                        satBar.style.width = `${guestToUpdate.satisfaction * 100}%`;
-                        if (guestToUpdate.satisfaction > CONFIG.HAPPY_PATIENCE) {
-                            setGuestMood(thisGuestEl, 'arrived');
-                        } else if (guestToUpdate.satisfaction > 0.3) {
-                            setGuestMood(thisGuestEl, 'waiting');
-                        } else {
-                            setGuestMood(thisGuestEl, 'worried');
-                            if (guestToUpdate.satisfaction <= CONFIG.LAST_CALL_PATIENCE && Math.random() < 0.05) {
-                                thisGuestEl.classList.add('shake');
-                                setTimeout(() => { if (thisGuestEl.parentElement) thisGuestEl.classList.remove('shake'); }, 500);
-                            }
-                        }
-                    }
-                    if (guestToUpdate.satisfaction <= 0) {
-                        clearInterval(guest.timer);
-                        gameState.guests = gameState.guests.filter(g => g.id !== id);
-                        gameState.hungryGuestsLeft++;
-                        gameState.stats.happyStreak = 0;
-                        updateStatsUI();
-                        updateShiftGuide();
-                        updateAngryGuestsUI();
-                        gtag('event', 'guest_left_angry', { day: gameState.day });
+            function tickGuests(elapsed) {
+                for (const guest of [...gameState.guests]) {
+                    guest.satisfaction = Math.max(0, guest.satisfaction - elapsed / guest.waitTime);
+                    guest.el.querySelector('.satisfaction-bar').style.width = `${guest.satisfaction * 100}%`;
+                    setGuestMood(guest.el, guest.satisfaction > CONFIG.HAPPY_PATIENCE ? 'arrived'
+                        : guest.satisfaction > CONFIG.WORRIED_PATIENCE ? 'waiting' : 'worried');
+                    guest.el.classList.toggle('last-call', guest.satisfaction <= CONFIG.LAST_CALL_PATIENCE);
+                    if (guest.satisfaction <= 0) loseGuest(guest);
+                }
+            }
 
-                        const guestElement = document.getElementById(id);
-                        if (guestElement) {
-                            guestElement.classList.add('shake');
-                            guestElement.disabled = true;
-                            createParticle(guestElement, 'warning');
-                            setTimeout(() => {
-                                if (guestElement.parentElement) guestElement.remove();
-                            }, 500);
-                        }
+            function loseGuest(guest) {
+                gameState.guests = gameState.guests.filter(other => other !== guest);
+                gameState.hungryGuestsLeft++;
+                gameState.lostToday++;
+                updateCombo(0);
+                updateStatsUI();
+                updateDayUI();
+                updateShiftGuide();
+                updateAngryGuestsUI();
+                gtag('event', 'guest_left_angry', { day: gameState.day });
+                guest.el.classList.add('shake');
+                guest.el.disabled = true;
+                createParticle(guest.el, 'warning');
+                setTimeout(() => guest.el.remove(), 500);
+                showNotification('A guest left hungry!', 'error');
+                playSound('guest-angry');
+            }
 
-                        showNotification("A guest left hungry!", 'error');
-                        playSound('guest-angry');
-                    }
-                }, 100);
+            const navButtons = Object.fromEntries([...document.querySelectorAll('.mobile-nav-btn')].map(btn => [btn.dataset.station, btn]));
 
-                gameState.guests.push(guest);
+            // Phones show one station at a time, so the tabs report on the other two.
+            function updateNavBadges() {
+                const freeSlots = cookingCapacity() - gameState.cooking.length;
+                const canCook = freeSlots > 0 && gameState.powerOutLeft <= 0 && gameState.knownRecipes.some(hasIngredients);
+                setNavBadge('donations-station', sortingAreaEl.children.length || '');
+                setNavBadge('kitchen-station', canCook ? '!' : '');
+                setNavBadge('serving-station', gameState.guests.length || '',
+                    gameState.guests.some(guest => guest.satisfaction <= CONFIG.WORRIED_PATIENCE));
+            }
+
+            function setNavBadge(station, text, urgent = false) {
+                const badge = navButtons[station].querySelector('.nav-badge');
+                if (badge.textContent !== String(text)) badge.textContent = text;
+                badge.classList.toggle('urgent', urgent);
             }
 
             function updateShiftGuide() {
-                let next = ['crate', 'Restock the pantry', 'Each crate comes with at least two protein ingredients.', 'Sort', 'donations-station'];
-                if (gameState.guests.length && gameState.readyMeals.length) {
-                    next = ['plate', 'Serve a guest', 'Tap a guest to give them a ready meal.', 'Serve', 'serving-station'];
+                let next = ['crate', 'Restock the pantry', "Crates bring what today's menu needs most.", 'Sort', 'donations-station'];
+                const wanted = gameState.cooking.length < cookingCapacity() &&
+                    gameState.menu.find(recipe => unmetRequests(recipe) && hasIngredients(recipe) && !gameState.cooking.some(meal => meal.recipe === recipe));
+                if (gameState.guests.some(guest => readyMealFor(guest.request))) {
+                    next = ['plate', 'Serve a guest', 'Tap a guest whose dish is ready.', 'Serve', 'serving-station'];
+                } else if (wanted) {
+                    next = ['pot', `Cook ${wanted.name}`, 'Guests are waiting for it.', 'Kitchen', 'kitchen-station'];
                 } else if (gameState.cooking.length) {
-                    next = ['pot', 'Food is cooking', 'You can sort more ingredients while it cooks.', 'Kitchen', 'kitchen-station'];
-                } else if (gameState.knownRecipes.some(recipe =>
-                    Object.entries(recipe.ingredients).every(([type, amount]) => gameState.inventory[type] >= amount))) {
-                    next = ['pot', gameState.hasGuestsStarted ? 'Cook another meal' : 'Cook your first tacos',
+                    next = ['pot', 'Food is cooking', 'Sort more ingredients while it cooks.', 'Sort', 'donations-station'];
+                } else if (gameState.knownRecipes.some(hasIngredients)) {
+                    next = ['pot', gameState.hasGuestsStarted ? 'Cook ahead from the menu' : 'Cook your first tacos',
                         'Choose an available recipe in the kitchen.', 'Kitchen', 'kitchen-station'];
                 } else if (sortingAreaEl.children.length) {
                     next = ['carrot', 'Sort your ingredients', 'Pick an ingredient and match it to the highlighted bin.', 'Sort', 'donations-station'];
@@ -1731,6 +1842,7 @@
                 const actionButton = document.getElementById('shift-action');
                 actionButton.textContent = `Go to ${action}`;
                 actionButton.dataset.station = station;
+                Object.entries(navButtons).forEach(([id, btn]) => btn.classList.toggle('suggested', id === station));
             }
 
             viewLeaderboardBtn.addEventListener('click', showLeaderboard);
@@ -1753,100 +1865,117 @@
             });
 
             recipeAreaEl.addEventListener('click', e => {
-                if (e.target.classList.contains('cook-btn') && !e.target.disabled) {
-                    const recipeId = e.target.dataset.recipeId;
-                    const recipe = gameState.knownRecipes.find(r => r.id === recipeId);
-                    if (recipe) startCooking(recipe);
-                }
+                const card = e.target.closest('.cook-btn');
+                const recipe = card && !card.disabled && gameState.knownRecipes.find(r => r.id === card.dataset.recipeId);
+                if (recipe) startCooking(recipe);
             });
 
             readyMealsAreaEl.addEventListener('click', e => {
                 const mealEl = e.target.closest('.meal');
                 if (!mealEl || mealEl.disabled) return;
-                const mealId = mealEl.id;
-                if (gameState.selectedMealId === mealId) {
-                    gameState.selectedMealId = null;
-                    mealEl.classList.remove('ring-4');
-                    mealEl.setAttribute('aria-pressed', 'false');
-                    instructionTextEl.textContent = SERVE_PROMPT;
-                } else {
-                    const currentlySelected = readyMealsAreaEl.querySelector('.meal.ring-4');
-                    currentlySelected?.classList.remove('ring-4');
-                    currentlySelected?.setAttribute('aria-pressed', 'false');
-                    gameState.selectedMealId = mealId;
-                    mealEl.classList.add('ring-4');
-                    mealEl.setAttribute('aria-pressed', 'true');
-                    instructionTextEl.textContent = 'Tap a guest to serve the selected dish.';
-                    playSound('select-meal');
-                }
+                selectMeal(gameState.selectedMealId === mealEl.id ? null : mealEl.id);
+                playSound('select-meal');
             });
 
             guestAreaEl.addEventListener('click', e => {
                 const guestEl = e.target.closest('.guest');
                 if (!guestEl || guestEl.disabled) return;
-                if (!gameState.readyMeals.length) {
-                    showNotification('Cook a meal first, then tap a guest to serve it.');
-                    return;
-                }
                 serveGuest(guestEl.id);
             });
 
-            acceptDonationBtn.addEventListener('click', () => {
+            acceptDonationBtn.addEventListener('click', e => {
                 if (!gameState.gameRunning || acceptDonationBtn.disabled) return;
                 const firstCrate = gameState.cratesOpened === 0;
                 const starterFoods = ['beans', 'carrot', 'bread', 'egg'];
                 nextCrateTypes().forEach((type, index) => createDonationItem(type, firstCrate ? starterFoods[index] : null));
                 gameState.cratesOpened++;
-                gameState.donationTimer = setTimeout(() => {
-                    gameState.donationTimer = null;
-                    refreshDonationButton();
-                }, 2800 / (gameState.eventModifiers.sorting_bonus || 1));
+                gameState.crateWait = CONFIG.CRATE_WAIT / (gameState.eventModifiers.sorting_bonus || 1)
+                    / (1 + (gameState.stationLevels.sorting - 1) * 0.25);
+                resetAutoSort(Math.max(gameState.autoSortIn, CONFIG.AUTO_SORT_GRACE));
                 refreshDonationButton();
                 updateShiftGuide();
-                sortingAreaEl.querySelector('.donation-item').focus({ preventScroll: true });
+                // Only keyboard users need focus moved. On touch it looks like an item picked itself.
+                if (!e.detail) sortingAreaEl.querySelector('.donation-item').focus({ preventScroll: true });
                 playSound('donation');
             });
 
             sortingAreaEl.addEventListener('click', e => {
                 const item = e.target.closest('.donation-item');
                 if (!item || !gameState.gameRunning) return;
+                // A drag ends with a click on the same item. Keyboard clicks have no detail.
+                if (dragJustEnded && e.detail) { dragJustEnded = false; return; }
                 setSortSelection(item === selectedDonationForSort ? null : item);
                 if (selectedDonationForSort) {
-                    document.getElementById(`${item.dataset.type}-bin`).focus({ preventScroll: true });
+                    if (!e.detail) document.getElementById(`${item.dataset.type}-bin`).focus({ preventScroll: true });
                     playSound('select-meal');
                 }
             });
 
-            sortingAreaEl.addEventListener('dragstart', e => {
-                const item = e.target.closest('.donation-item');
-                if (!item || !gameState.gameRunning) return;
-                draggedItem = item;
-                setSortSelection(item);
-                e.dataTransfer.setData('text/plain', item.dataset.food);
-                e.dataTransfer.effectAllowed = 'move';
-            });
+            // Pointer events cover mouse, pen, and touch. HTML drag and drop ignores touch.
+            const DRAG_THRESHOLD = 8;
+            let drag = null;
+            let dragJustEnded = false;
 
-            sortingAreaEl.addEventListener('dragend', () => {
-                draggedItem = null;
+            function binAt(x, y) {
+                return document.elementFromPoint(x, y)?.closest('.storage-bin') || null;
+            }
+
+            function cancelDrag() {
+                drag?.ghost?.remove();
+                drag?.item.classList.remove('drag-source');
                 storageBins.forEach(bin => bin.classList.remove('over'));
+                drag = null;
+            }
+
+            sortingAreaEl.addEventListener('pointerdown', e => {
+                const item = e.target.closest('.donation-item');
+                dragJustEnded = false;
+                if (!item || !gameState.gameRunning || drag || e.button) return;
+                drag = { item, id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null };
+                item.setPointerCapture(e.pointerId);
             });
 
-            storageBins.forEach(bin => {
-                bin.addEventListener('click', () => {
-                    if (selectedDonationForSort) sortDonation(selectedDonationForSort, bin.dataset.type);
-                });
-                bin.addEventListener('dragover', e => {
-                    if (!draggedItem) return;
-                    e.preventDefault();
-                    if (draggedItem.dataset.type === bin.dataset.type) bin.classList.add('over');
-                });
-                bin.addEventListener('dragleave', () => bin.classList.remove('over'));
-                bin.addEventListener('drop', e => {
-                    e.preventDefault();
-                    bin.classList.remove('over');
-                    if (draggedItem) sortDonation(draggedItem, bin.dataset.type);
-                    draggedItem = null;
-                });
+            sortingAreaEl.addEventListener('pointermove', e => {
+                if (drag?.id !== e.pointerId) return;
+                const { item, x, y } = drag;
+                if (!drag.ghost) {
+                    if (Math.hypot(e.clientX - x, e.clientY - y) < DRAG_THRESHOLD) return;
+                    if (!item.isConnected) return cancelDrag();
+                    setSortSelection(item);
+                    const { width, height } = item.getBoundingClientRect();
+                    drag.ghost = item.cloneNode(true);
+                    drag.ghost.className = 'donation-item drag-ghost';
+                    drag.ghost.setAttribute('aria-hidden', 'true');
+                    Object.assign(drag.ghost.style, { width: `${width}px`, height: `${height}px` });
+                    document.body.appendChild(drag.ghost);
+                    item.classList.add('drag-source');
+                }
+                drag.ghost.style.left = `${e.clientX}px`;
+                drag.ghost.style.top = `${e.clientY}px`;
+                const over = binAt(e.clientX, e.clientY);
+                storageBins.forEach(bin => bin.classList.toggle('over', bin === over && bin.dataset.type === item.dataset.type));
+            });
+
+            sortingAreaEl.addEventListener('pointerup', e => {
+                if (drag?.id !== e.pointerId) return;
+                const { item, ghost } = drag;
+                cancelDrag();
+                if (!ghost) return;
+                dragJustEnded = true;
+                const bin = binAt(e.clientX, e.clientY);
+                if (bin) sortDonation(item, bin.dataset.type);
+            });
+
+            sortingAreaEl.addEventListener('pointercancel', cancelDrag);
+
+            storageBins.forEach(bin => bin.addEventListener('click', () => {
+                if (selectedDonationForSort) sortDonation(selectedDonationForSort, bin.dataset.type);
+            }));
+
+            autoSortToggle.addEventListener('click', () => {
+                gameState.autoSortOn = !gameState.autoSortOn;
+                resetAutoSort();
+                updateAutoSortToggle();
             });
 
             function loadSounds() {
@@ -1886,6 +2015,7 @@
                 if (type === 'event') notif.style.borderLeftColor = 'var(--accent)';
                 notif.textContent = msg;
                 container.appendChild(notif);
+                while (container.children.length > 3) container.firstElementChild.remove();
                 setTimeout(() => notif.classList.add('active'), 10);
                 setTimeout(() => {
                     notif.classList.remove('active');
@@ -1941,45 +2071,17 @@
                         a.unlocked = true;
                         gameState.score += a.reward;
                         updateScoreUI();
-                        showAchievementModal(a);
+                        showNotification(`${a.title}! ${a.description}. +${a.reward} points`, 'event');
                     }
                 });
             }
-            function showAchievementModal(a) {
-                document.getElementById('achievement-modal-art').innerHTML = art(a.icon);
-                achievementModalTitle.textContent = a.title;
-                achievementModalDesc.textContent = a.description;
-                achievementModalBonus.textContent = `+${a.reward} points!`;
-                showModal(achievementModal);
-                playSound('level-up');
-            }
-
             startGameBtn.addEventListener('click', startGame);
             restartGameBtn.addEventListener('click', startGame);
-            closeAchievementBtn.addEventListener('click', () => { 
-                achievementModal.classList.add('hidden'); 
-                modalOverlay.classList.add('hidden'); 
-                document.body.classList.remove('modal-open');
-            });
-            closeLevelUpBtn.addEventListener('click', () => { 
-                levelUpModal.classList.add('hidden'); 
-                modalOverlay.classList.add('hidden'); 
-                document.body.classList.remove('modal-open');
-            });
-            closeRecipeBtn.addEventListener('click', () => { 
-                recipeUnlockModal.classList.add('hidden'); 
-                modalOverlay.classList.add('hidden'); 
-                document.body.classList.remove('modal-open');
-            });
-
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.addEventListener('click', () => {
-                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-                    tab.classList.add('active');
-                    document.getElementById(tab.dataset.tab).classList.add('active');
-                });
-            });
+            nextDayBtn.addEventListener('click', startNextDay);
+            pauseBtn.addEventListener('click', pauseGame);
+            document.getElementById('resume-btn').addEventListener('click', resumeGame);
+            pauseModal.addEventListener('keydown', event => { if (event.key === 'Escape') resumeGame(); });
+            document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 
             shareScoreBtn.addEventListener('click', () => {
                 const shareText = `I scored ${gameState.score} in Hope's corner - Pantry to Plate! Try to beat my score. You can play here: https://karangattu.github.io/hopes-corner-sort-and-serve/`;
@@ -2012,26 +2114,19 @@
                 }
             });
 
-            function purchaseUpgrade(upgradeKey) {
-                const upg = gameState.upgrades[upgradeKey];
-                const cost = upg.cost * Math.pow(upg.costMultiplier, upg.level);
-                if (gameState.coins >= cost && upg.level < upg.maxLevel) {
-                    gameState.coins -= cost;
-                    upg.level++;
-                    if (upgradeKey === 'autoSort') setupAutoSort();
-                    updateCookingSlotsUI();
-                    renderRecipes();
-
-                    updateCoinsUI();
-                    playSound('level-up');
-                }
-            }
-
-            autoSortUpgrade.querySelector('button').addEventListener('click', () => purchaseUpgrade('autoSort'));
-            fasterCookingUpgrade.querySelector('button').addEventListener('click', () => purchaseUpgrade('fasterCooking'));
-            extraSlotUpgrade.querySelector('button').addEventListener('click', () => purchaseUpgrade('extraSlot'));
-            guestPatienceUpgrade.querySelector('button').addEventListener('click', () => purchaseUpgrade('guestPatience'));
-            bonusPointsUpgrade.querySelector('button').addEventListener('click', () => purchaseUpgrade('bonusPoints'));
+            dayModal.querySelector('.upgrade-list').addEventListener('click', e => {
+                const button = e.target.closest('button');
+                if (!button || button.disabled) return;
+                const upgrade = gameState.upgrades[button.closest('[data-upgrade]').dataset.upgrade];
+                gameState.coins -= upgradeCost(upgrade);
+                upgrade.level++;
+                resetAutoSort();
+                updateAutoSortToggle();
+                updateCookingSlotsUI();
+                renderRecipes();
+                updateCoinsUI();
+                playSound('level-up');
+            });
 
             // Mobile Navigation
             const mobileNavBtns = document.querySelectorAll('.mobile-nav-btn');
@@ -2047,7 +2142,8 @@
                 stations.forEach(station => station.classList.toggle('active', station.id === targetStation));
                 if (navigate) {
                     const station = document.getElementById(targetStation);
-                    station.scrollIntoView({ block: 'start' });
+                    station.scrollTop = 0;
+                    if (!IS_MOBILE()) station.scrollIntoView({ block: 'start' });
                     station.querySelector('h2').focus({ preventScroll: true });
                 }
             }

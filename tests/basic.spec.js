@@ -23,11 +23,11 @@ test('welcome screen and start game', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Storage & Kitchen' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Serving Area' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hope\'s Corner' })).toBeVisible();
-  await expect(page.getByText('Overwhelm')).toBeVisible();
+  await expect(page.getByText('Overwhelm', { exact: true })).toBeVisible();
   await expect(page.getByText('Angry Guests')).toBeVisible();
   
   // Verify game stats are showing
-  await expect(page.getByText('Coins')).toBeVisible();
+  await expect(page.getByText('Coins', { exact: true })).toBeVisible();
   await expect(page.getByText('Score', { exact: true })).toBeVisible();
   await expect(page.getByText('Day', { exact: true })).toBeVisible();
 });

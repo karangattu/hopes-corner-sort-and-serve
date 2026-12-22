@@ -1,24 +1,17 @@
 import { test, expect } from '@playwright/test';
+import { openGame, cookFirstTacos } from './helpers';
 
 const leaderboardApi = '**/rest/v1/hopes_corner_leaderboard*';
 
-async function finishFirstShift(page) {
-  await page.clock.install();
-  await page.addInitScript(() => { Math.random = () => 0.26; });
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Play Now' }).click();
-  await page.getByRole('button', { name: 'Accept Donation' }).click();
-
-  for (const category of ['protein', 'veg', 'carbs', 'protein']) {
-    await page.locator(`.donation-item[data-type="${category}"]`).first().click();
-    await page.locator(`#${category}-bin`).click();
-  }
-  await page.locator('[data-recipe-id="recipe-0"]').click();
-  await page.clock.runFor(5100);
-  await page.getByRole('button', { name: 'Serve Mei' }).click();
+// Serves one guest, then lets everyone else leave hungry until the game ends on day 2.
+async function loseGame(page) {
+  await openGame(page);
+  await cookFirstTacos(page);
+  await page.locator('#guest-0').dispatchEvent('click');
+  const nextDay = page.getByRole('button', { name: 'Start Day 2' });
   const gameOver = page.getByRole('heading', { name: 'Game Over!' });
-  // Stop advancing the game clock once the leaderboard request starts.
-  for (let elapsed = 0; elapsed < 160000 && !(await gameOver.isVisible()); elapsed += 5000) {
+  for (let elapsed = 0; elapsed < 200000 && !(await gameOver.isVisible()); elapsed += 5000) {
+    if (await nextDay.isVisible()) await nextDay.click();
     await page.clock.runFor(5000);
   }
   await expect(gameOver).toBeVisible();
@@ -47,7 +40,7 @@ test('qualifying score can be submitted and appears with the player’s rank', a
     return route.fulfill({ json: entries });
   });
 
-  await finishFirstShift(page);
+  await loseGame(page);
   const board = page.getByRole('region', { name: 'Top 5 Scores' });
   await expect(board.getByRole('listitem')).toHaveCount(2);
   await expect(board.getByText('<em>Sam</em>', { exact: true })).toBeVisible();
@@ -81,7 +74,7 @@ test('game over can retry a failed leaderboard load and shows the cutoff', async
     })) });
   });
 
-  await finishFirstShift(page);
+  await loseGame(page);
   const board = page.getByRole('region', { name: 'Top 5 Scores' });
   await expect(board.getByText('Could not load the leaderboard.')).toBeVisible();
   await board.getByRole('button', { name: 'Retry leaderboard' }).click();
