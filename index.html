@@ -657,6 +657,8 @@
             let gameLoopInterval = null;
 
             const LEADERBOARD_LIMIT = 5;
+            // Fetch more than five rows so repeated names do not hide other players (PostgREST caps at 1000).
+            const LEADERBOARD_FETCH_LIMIT = 1000;
             const leaderboardUrl = `${SUPABASE_URL}/rest/v1/hopes_corner_leaderboard`;
             let scoreSubmission = null;
 
@@ -680,14 +682,16 @@
                 }
             }
 
+            function playerNameKey(name) {
+                return name.trim().toLowerCase();
+            }
+
             function renderLeaderboard(list, entries, submission) {
-                const matches = submission?.saved
-                    ? entries.filter(entry => entry.score === submission.score && entry.player_name === submission.name)
-                    : [];
                 list.replaceChildren(...entries.map(entry => {
                     const row = document.createElement('li');
                     row.className = 'leaderboard-row';
-                    const isPlayer = matches.length === 1 && matches[0] === entry;
+                    const isPlayer = Boolean(submission?.saved && submission.name &&
+                        playerNameKey(entry.player_name) === playerNameKey(submission.name));
                     row.classList.toggle('leaderboard-player', isPlayer);
                     const rank = entries.findIndex(candidate => candidate.score === entry.score) + 1;
                     const position = document.createElement('span');
@@ -695,7 +699,7 @@
                     position.textContent = `#${rank}`;
                     const name = document.createElement('span');
                     name.className = 'leaderboard-name';
-                    name.textContent = (entry.player_name || 'Anonymous') + (isPlayer ? ' (you)' : '');
+                    name.textContent = (entry.player_name.trim() || 'Anonymous') + (isPlayer ? ' (you)' : '');
                     const score = document.createElement('strong');
                     score.textContent = entry.score.toLocaleString();
                     row.append(position, name, score);
@@ -712,20 +716,30 @@
                 status.textContent = 'Loading scores…';
                 retry.classList.add('hidden');
                 try {
-                    const entries = await leaderboardRequest(
-                        `?select=player_name,score&order=score.desc,player_name.asc&limit=${LEADERBOARD_LIMIT}`
+                    const rows = await leaderboardRequest(
+                        `?select=player_name,score&order=score.desc,player_name.asc&limit=${LEADERBOARD_FETCH_LIMIT}`
                     );
-                    if (!Array.isArray(entries) || entries.some(entry =>
+                    if (!Array.isArray(rows) || rows.some(entry =>
                         !entry || typeof entry.player_name !== 'string' || !Number.isInteger(entry.score)
                     )) throw new Error('Unexpected leaderboard response');
+                    // Rows arrive best score first, so the first row for each name is that player's highest score.
+                    const seenNames = new Set();
+                    const entries = [];
+                    for (const entry of rows) {
+                        const key = playerNameKey(entry.player_name);
+                        if (seenNames.has(key)) continue;
+                        seenNames.add(key);
+                        entries.push(entry);
+                        if (entries.length === LEADERBOARD_LIMIT) break;
+                    }
                     if (!isCurrent()) return;
                     renderLeaderboard(list, entries, submission);
                     status.textContent = entries.length ? '' : 'The leaderboard is empty. Add the first score!';
                     if (!submission) return;
 
                     if (submission.saved) {
-                        const rank = entries.findIndex(entry => entry.score === finalScore) + 1;
-                        const onBoard = entries.some(entry => entry.score === finalScore && entry.player_name === submission.name);
+                        const onBoard = entries.find(entry => playerNameKey(entry.player_name) === playerNameKey(submission.name));
+                        const rank = onBoard ? entries.findIndex(entry => entry.score === onBoard.score) + 1 : 0;
                         scoreResult.textContent = onBoard
                             ? `Score saved! You’re #${rank} on the leaderboard.`
                             : 'Score saved. This score is outside the current top five.';

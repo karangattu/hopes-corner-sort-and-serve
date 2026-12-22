@@ -63,6 +63,81 @@ test('qualifying score can be submitted and appears with the player’s rank', a
   expect(posts).toBe(2);
 });
 
+test('leaderboard modal shows each name once at their highest score', async ({ page }) => {
+  let requestedUrl = '';
+  await page.route(leaderboardApi, route => {
+    requestedUrl = route.request().url();
+    return route.fulfill({ json: [
+      { player_name: 'Karan', score: 10730 },
+      { player_name: 'Karan', score: 2458 },
+      { player_name: 'Aldo', score: 2855 },
+      { player_name: 'ARACELI:)', score: 1693 },
+      { player_name: 'araceli:)', score: 1514 },
+      { player_name: ' Sam ', score: 1500 },
+      { player_name: 'Riley', score: 1400 },
+      { player_name: 'Morgan', score: 1300 },
+    ] });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'View Leaderboard' }).click();
+  const board = page.getByRole('dialog', { name: 'Top 5 Scores' });
+  const rows = board.locator('.leaderboard-row');
+  await expect(rows).toHaveCount(5);
+  const expected = [
+    ['#1', 'Karan', '10,730'],
+    ['#2', 'Aldo', '2,855'],
+    ['#3', 'ARACELI:)', '1,693'],
+    ['#4', 'Sam', '1,500'],
+    ['#5', 'Riley', '1,400'],
+  ];
+  for (let i = 0; i < expected.length; i++) {
+    const [rank, name, score] = expected[i];
+    await expect(rows.nth(i).locator('.leaderboard-rank')).toHaveText(rank);
+    await expect(rows.nth(i).locator('.leaderboard-name')).toHaveText(name);
+    await expect(rows.nth(i).locator('strong')).toHaveText(score);
+  }
+  await expect(board.getByText('Morgan')).toHaveCount(0);
+  expect(Number(new URL(requestedUrl).searchParams.get('limit'))).toBeGreaterThan(5);
+});
+
+test('a submitted name already on the board keeps its best score and rank', async ({ page }) => {
+  test.setTimeout(60000);
+  let savedScore;
+  await page.route(leaderboardApi, route => {
+    if (route.request().method() === 'POST') {
+      savedScore = route.request().postDataJSON();
+      return route.fulfill({ status: 201 });
+    }
+    return route.fulfill({ json: [
+      { player_name: 'Sam', score: 900 },
+      { player_name: 'Sam', score: 800 },
+      { player_name: 'sam', score: 850 },
+      { player_name: 'Riley', score: 700 },
+      { player_name: 'riley', score: 650 },
+      { player_name: 'Jo', score: 500 },
+      { player_name: 'Kai', score: 400 },
+    ] });
+  });
+
+  await loseGame(page);
+  const board = page.getByRole('region', { name: 'Top 5 Scores' });
+  await expect(board.getByRole('listitem')).toHaveCount(4);
+  await expect(board.getByRole('listitem').nth(0)).toContainText('Sam');
+  await expect(board.getByRole('listitem').nth(0)).toContainText('900');
+  await expect(board.getByRole('listitem').nth(3)).toContainText('Kai');
+  await expect(board.getByRole('listitem').nth(3)).toContainText('400');
+  await expect(board.getByText('You made the top five! Your score currently ranks #5.')).toBeVisible();
+
+  await board.getByLabel('Name on the public leaderboard').fill('  jo  ');
+  await board.getByRole('button', { name: 'Submit Score' }).click();
+  await expect(board.getByText('Score saved! You’re #3 on the leaderboard.')).toBeVisible();
+  await expect(board.locator('.leaderboard-player')).toHaveCount(1);
+  await expect(board.locator('.leaderboard-player')).toContainText('Jo (you)');
+  await expect(board.locator('.leaderboard-player')).toContainText('500');
+  expect(savedScore.player_name).toBe('jo');
+});
+
 test('game over can retry a failed leaderboard load and shows the cutoff', async ({ page }) => {
   test.setTimeout(60000);
   let requests = 0;
